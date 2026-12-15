@@ -115,7 +115,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                     className="display flex items-center justify-between py-4 text-3xl text-ink"
                   >
                     {item.label[locale]}
-                    <span className="text-lg text-gold">&rarr;</span>
+                    <span aria-hidden="true" className="text-lg text-gold">
+                      &rarr;
+                    </span>
                   </Link>
                 </li>
               ))}
