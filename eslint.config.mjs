@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".next-test/**",
     "test-results/**",
     "playwright-report/**",
+    // The try-on engine, copied from node_modules (scripts/copy-tryon.mjs).
+    "public/tryon/wasm/**",
   ]),
 ]);
 

@@ -47,3 +47,6 @@ next-env.d.ts
 
 # original stock photos (large); the web versions live in public/photos
 /photos-src/
+
+# try-on engine, copied from node_modules before dev and build
+/public/tryon/wasm/

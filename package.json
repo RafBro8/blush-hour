@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-tryon.mjs",
     "dev": "next dev --port 3030",
+    "prebuild": "node scripts/copy-tryon.mjs",
     "build": "next build",
     "start": "next start --port 3030",
     "lint": "eslint",
     "photos": "node scripts/build-photos.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.4.0",
     "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"

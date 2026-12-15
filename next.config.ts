@@ -7,13 +7,19 @@ import type { NextConfig } from "next";
  * served from /public. `'unsafe-inline'` covers Next's hydration scripts; a
  * nonce would force every page to render per request, a poor trade for a
  * brochure site. The camera is allowed for this site only (`self`), for the
- * planned live try-on, which never uploads anything.
+ * live try-on, which never uploads anything.
+ *
+ * connect-src 'self' also matters for the try-on: MediaPipe 1.4.0 tries to send
+ * usage logs to odml.pa.googleapis.com and has no setting to turn that off.
+ * This policy makes the browser refuse the request, so nothing leaves the
+ * device. Keep connect-src same-origin while the try-on uses MediaPipe.
  */
 const isDev = process.env.NODE_ENV === "development";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval' lets the live try-on run its face tracking (WebAssembly, served from this site).
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
@@ -38,6 +44,11 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
         ],
+      },
+      {
+        // The try-on engine and face model (about 8 MB): kept for a week, so a second visit starts at once.
+        source: "/tryon/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
     ];
   },
