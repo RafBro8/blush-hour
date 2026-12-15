@@ -3,18 +3,72 @@
 import { useEffect, useRef, useState } from "react";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
+import { plPlural, type Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
 import { describeLook, useTryOnLook } from "@/lib/tryonLook";
 import { clock, whoLine, type Plan, type PlanInput } from "@/lib/planner";
 import { site } from "@/lib/site";
 
-type Props = { plan: Plan; input: PlanInput; onClose: () => void };
+type Props = { plan: Plan; input: PlanInput; locale: Locale; onClose: () => void };
+
+const words = {
+  en: {
+    dateAndName: "Please add your wedding date and your name.",
+    contact: "Please add a phone number or an email address, so we can reply.",
+    sent: "Plan sent",
+    thanks: (name: string) => `Thank you, ${name}!`,
+    body: (date: string, ready: string, who: string, total: string) =>
+      `Your morning for ${date} is with ${site.name}: ready by ${ready}, ${who}, estimated from ${total}.`,
+    looks: (n: number) => ` Your ${n} saved ${n === 1 ? "look is" : "looks are"} with it too.`,
+    tryOn: (d: string) => ` Your try-on colours (${d}) too.`,
+    reply: " We reply within one working day, usually much sooner.",
+    demo: "Demo site: nothing was sent and nothing was saved.",
+    done: "Done",
+    title: "Check my date",
+    lead: "Your whole plan goes with this message, so there is nothing to explain twice.",
+    date: "Wedding date",
+    name: "Your name",
+    either: "Phone or email, whichever suits you.",
+    phone: "Phone",
+    email: "Email",
+    notes: "Anything else? (optional)",
+    placeholder: "Venue, dress colour, the look you are dreaming of...",
+    send: "Send my plan",
+    notNow: "Not now",
+  },
+  pl: {
+    dateAndName: "Podaj datę ślubu i swoje imię.",
+    contact: "Podaj numer telefonu albo adres e-mail, żebyśmy mogli odpowiedzieć.",
+    sent: "Plan wysłany",
+    // No name: a Polish greeting needs it in the vocative (Anno, not Anna), which code cannot do reliably.
+    thanks: () => "Dziękujemy!",
+    body: (date: string, ready: string, who: string, total: string) =>
+      `Twój poranek na ${date} jest już u nas: wszystko gotowe na ${ready}, ${who}, szacunkowo od ${total}.`,
+    looks: (n: number) => ` Dołączyliśmy też ${n} ${plPlural(n, "zapisany makijaż", "zapisane makijaże", "zapisanych makijaży")}.`,
+    tryOn: (d: string) => ` I kolory z przymierzalni: ${d}.`,
+    reply: " Odpowiadamy w ciągu jednego dnia roboczego, zwykle dużo szybciej.",
+    demo: "Strona demo: nic nie zostało wysłane ani zapisane.",
+    done: "Gotowe",
+    title: "Sprawdź termin",
+    lead: "Cały plan pójdzie razem z tą wiadomością, więc nie trzeba niczego tłumaczyć dwa razy.",
+    date: "Data ślubu",
+    name: "Imię",
+    either: "Telefon albo e-mail, jak Ci wygodniej.",
+    phone: "Telefon",
+    email: "E-mail",
+    notes: "Coś jeszcze? (opcjonalnie)",
+    placeholder: "Miejsce, kolor sukni, makijaż Twoich marzeń...",
+    send: "Wyślij plan",
+    notNow: "Nie teraz",
+  },
+};
 
 /**
  * "Check my date": the enquiry that carries the whole plan with it.
  * Demo only: nothing is sent and contact details are never saved in the browser.
  */
-export function CheckDate({ plan, input, onClose }: Props) {
+export function CheckDate({ plan, input, locale, onClose }: Props) {
+  const t = words[locale];
   const [sent, setSent] = useState<{ date: string; name: string } | null>(null);
   const [error, setError] = useState("");
   const today = new Date().toISOString().slice(0, 10);
@@ -35,30 +89,34 @@ export function CheckDate({ plan, input, onClose }: Props) {
     const name = String(f.get("name") ?? "").trim();
     const phone = String(f.get("phone") ?? "").trim();
     const email = String(f.get("email") ?? "").trim();
-    if (!date || !name) return setError("Please add your wedding date and your name.");
-    if (!phone && !email) return setError("Please add a phone number or an email address, so we can reply.");
+    if (!date || !name) return setError(t.dateAndName);
+    if (!phone && !email) return setError(t.contact);
     setError("");
     setSent({ date, name: name.split(" ")[0] });
   };
 
-  const nice = (d: string) =>
-    new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  // "Saturday, June 12, 2027"; in Polish the weekday goes in brackets, so "na" needs no case change: "na 12 czerwca 2027 (sobota)".
+  const nice = (d: string) => {
+    const date = new Date(`${d}T12:00:00`);
+    if (locale === "pl")
+      return `${date.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" })} (${date.toLocaleDateString("pl-PL", { weekday: "long" })})`;
+    return date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  };
 
   if (sent) {
     return (
       <section ref={box} id="check-date" aria-live="polite" className="rounded-[2rem] bg-berry p-6 text-ivory md:p-8">
-        <p className="eyebrow !text-blush">Plan sent</p>
-        <h3 className="display mt-2 text-3xl">Thank you, {sent.name}!</h3>
+        <p className="eyebrow !text-blush">{t.sent}</p>
+        <h3 className="display mt-2 text-3xl">{t.thanks(sent.name)}</h3>
         <p className="mt-3 text-ivory/85">
-          Your morning for {nice(sent.date)} is with {site.name}: ready by {clock(plan.readyBy)}, {whoLine(input).toLowerCase()}, estimated
-          from {money(plan.total)}.
-          {board.looks.length ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look is" : "looks are"} with it too.` : ""}
-          {tryOn.look ? ` Your try-on colours (${describeLook(tryOn.look)}) too.` : ""} We reply within one working day, usually much
-          sooner.
+          {t.body(nice(sent.date), clock(plan.readyBy, locale), whoLine(input, locale).toLowerCase(), money(plan.total, locale))}
+          {board.looks.length ? t.looks(board.looks.length) : ""}
+          {tryOn.look ? t.tryOn(describeLook(tryOn.look, locale)) : ""}
+          {t.reply}
         </p>
-        <p className="mt-4 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">Demo site: nothing was sent and nothing was saved.</p>
+        <p className="mt-4 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">{t.demo}</p>
         <button type="button" onClick={onClose} className="btn btn-light mt-5">
-          Done
+          {t.done}
         </button>
       </section>
     );
@@ -66,35 +124,35 @@ export function CheckDate({ plan, input, onClose }: Props) {
 
   return (
     <section ref={box} id="check-date" className="rounded-[2rem] bg-white p-6 ring-2 ring-berry/40 md:p-8 print:hidden">
-      <h3 className="display text-2xl text-ink">Check my date</h3>
-      <p className="mt-1 text-sm text-ink-soft">Your whole plan goes with this message, so there is nothing to explain twice.</p>
+      <h3 className="display text-2xl text-ink">{t.title}</h3>
+      <p className="mt-1 text-sm text-ink-soft">{t.lead}</p>
       <form onSubmit={submit} noValidate className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label="Wedding date" name="date" type="date" min={today} required autoComplete="off" />
-        <Field label="Your name" name="name" required autoComplete="name" />
-        <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">Phone or email, whichever suits you.</p>
-        <Field label="Phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" />
-        <Field label="Email" name="email" type="email" autoComplete="email" />
+        <Field label={t.date} name="date" type="date" min={today} required autoComplete="off" />
+        <Field label={t.name} name="name" required autoComplete="name" />
+        <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">{t.either}</p>
+        <Field label={t.phone} name="phone" type="tel" autoComplete="tel" inputMode="tel" />
+        <Field label={t.email} name="email" type="email" autoComplete="email" />
         <label className="sm:col-span-2">
-          <span className="text-sm font-semibold text-ink">Anything else? (optional)</span>
+          <span className="text-sm font-semibold text-ink">{t.notes}</span>
           <textarea
             name="notes"
             rows={3}
-            placeholder="Venue, dress colour, the look you are dreaming of..."
+            placeholder={t.placeholder}
             className="mt-2 block w-full rounded-2xl border-0 bg-ivory px-4 py-3 text-ink ring-1 ring-gold/40 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-berry"
           />
         </label>
         <div className="sm:col-span-2">
-          <SavedLooks />
+          <SavedLooks locale={locale} />
         </div>
         <p aria-live="polite" className="text-sm font-medium text-berry sm:col-span-2">
           {error}
         </p>
         <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
           <button type="submit" className="btn btn-primary">
-            Send my plan
+            {t.send}
           </button>
           <button type="button" onClick={onClose} className="btn btn-ghost">
-            Not now
+            {t.notNow}
           </button>
         </div>
       </form>

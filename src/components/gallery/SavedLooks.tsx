@@ -2,11 +2,28 @@
 
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
+import { localize, type Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
 import { blushHex, describeLook, lipHex, useTryOnLook } from "@/lib/tryonLook";
 
+const words = {
+  en: {
+    tip: ["Tip: heart the looks you love in the ", "gallery", ", or ", "try a colour on", ", and they come with your message."],
+    from: "From the try-on:",
+    remove: "Remove",
+    board: (n: number) => `Your Look board comes too (${n})`,
+  },
+  pl: {
+    tip: ["Wskazówka: polub ulubione makijaże w ", "galerii", " albo ", "przymierz kolor", ", a dołączymy je do wiadomości."],
+    from: "Z przymierzalni:",
+    remove: "Usuń",
+    board: (n: number) => `Twoja tablica inspiracji też (${n})`,
+  },
+};
+
 /** The Look board and the try-on colours inside a form: both travel with the message. */
-export function SavedLooks({ tone = "light" }: { tone?: "light" | "dark" }) {
+export function SavedLooks({ tone = "light", locale = "en" }: { tone?: "light" | "dark"; locale?: Locale }) {
+  const t = words[locale];
   const board = useLookBoard();
   const tryOn = useTryOnLook();
   const dark = tone === "dark";
@@ -17,15 +34,15 @@ export function SavedLooks({ tone = "light" }: { tone?: "light" | "dark" }) {
   if (board.looks.length === 0 && !tryOn.look) {
     return (
       <p className={`text-sm ${muted}`}>
-        Tip: heart the looks you love in the{" "}
-        <Link href="/gallery" className={link}>
-          gallery
+        {t.tip[0]}
+        <Link href={localize("/gallery", locale)} className={link}>
+          {t.tip[1]}
         </Link>
-        , or{" "}
-        <Link href="/try-on" className={link}>
-          try a colour on
+        {t.tip[2]}
+        <Link href={localize("/try-on", locale)} className={link}>
+          {t.tip[3]}
         </Link>
-        , and they come with your message.
+        {t.tip[4]}
       </p>
     );
   }
@@ -40,21 +57,21 @@ export function SavedLooks({ tone = "light" }: { tone?: "light" | "dark" }) {
             )}
           </span>
           <p className={`text-sm ${muted}`}>
-            <span className={`font-semibold ${strong}`}>From the try-on:</span> {describeLook(tryOn.look)}
+            <span className={`font-semibold ${strong}`}>{t.from}</span> {describeLook(tryOn.look, locale)}
           </p>
           <button
             type="button"
             onClick={tryOn.clear}
             className={`ml-auto shrink-0 text-sm underline underline-offset-4 ${muted}`}
-            aria-label={`Remove ${describeLook(tryOn.look)}`}
+            aria-label={`${t.remove}: ${describeLook(tryOn.look, locale)}`}
           >
-            Remove
+            {t.remove}
           </button>
         </div>
       ) : null}
       {board.looks.length ? (
         <div>
-          <p className={`text-sm font-semibold ${strong}`}>Your Look board comes too ({board.looks.length})</p>
+          <p className={`text-sm font-semibold ${strong}`}>{t.board(board.looks.length)}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {board.looks.map((l) => (
               <li key={l.id} className="relative h-16 w-12 overflow-hidden rounded-xl ring-1 ring-gold/40" title={l.title}>

@@ -11,6 +11,8 @@ export type L<T = string> = Record<Locale, T>;
 
 export const polishPaths: Partial<Record<string, string>> = {
   "/": "/pl",
+  "/services": "/pl/uslugi",
+  "/bridal": "/pl/sluby",
 };
 
 /** Every Polish address once the whole site is translated, for reference while it is built. */

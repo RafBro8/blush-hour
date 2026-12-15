@@ -1,4 +1,5 @@
 import { menu } from "@/data/services";
+import type { L } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 /**
@@ -8,7 +9,7 @@ import { site } from "@/lib/site";
  * the demo looks lived in without changing on every visit.
  */
 
-export type Bookable = { id: string; group: string; name: string; minutes: number; price: number };
+export type Bookable = { id: string; group: L; name: L; minutes: number; price: number };
 
 /** Studio services: events, studio visits, lessons and the bridal trials. Wedding mornings go through the planner. */
 const order = ["studio", "events", "lessons", "bridal"];
@@ -17,10 +18,10 @@ export const bookable: Bookable[] = [...menu]
   .flatMap((tab) =>
     tab.items
       .filter((i) => typeof i.price === "number" && i.minutes && (site.offersHair || !i.hair))
-      .filter((i) => tab.id !== "bridal" || /trial/i.test(i.name))
+      .filter((i) => tab.id !== "bridal" || /trial/i.test(i.name.en))
       .map((i) => ({
-        id: `${tab.id}-${i.name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
-        group: tab.id === "bridal" ? "Bridal trials" : tab.label,
+        id: `${tab.id}-${i.name.en.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+        group: tab.id === "bridal" ? { en: "Bridal trials", pl: "Próby ślubne" } : tab.label,
         name: i.name,
         minutes: i.minutes as number,
         price: i.price as number,

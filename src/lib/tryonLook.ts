@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { blushShades, lipShades } from "@/data/tryon";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * The colours a visitor chose in the live try-on, kept for their booking.
@@ -65,8 +66,13 @@ export function useTryOnLook() {
   return { look, save: write, clear: () => write(null) };
 }
 
-/** "Berry lips and Rose blush", for forms and messages. */
-export function describeLook(look: TryOnLook) {
+/** "Berry lips and Rose blush"; "szminka Jagoda i róż Peonia". For forms and messages. */
+export function describeLook(look: TryOnLook, locale: Locale = "en") {
+  if (locale === "pl") {
+    const lip = lipShades.find((s) => s.name === look.lip)?.pl;
+    const blush = blushShades.find((s) => s.name === look.blush)?.pl;
+    return [lip && `szminka ${lip}`, blush && `róż ${blush}`].filter(Boolean).join(" i ");
+  }
   return [look.lip && `${look.lip} lips`, look.blush && `${look.blush} blush`].filter(Boolean).join(" and ");
 }
 

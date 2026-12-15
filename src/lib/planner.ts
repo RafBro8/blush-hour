@@ -22,6 +22,7 @@ export type PlanInput = {
 export type Group = "family" | "bridesmaids" | "flowerGirls" | "bride";
 
 export type Slot = {
+  /** Shown to the visitor, in the plan's language. */
   person: string;
   group: Group;
   short: string;
@@ -37,7 +38,7 @@ export type Line = { label: string; amount: number | null; note?: string };
 
 export type Plan = {
   slots: Slot[];
-  lanes: { label: string; kind: "makeup" | "hair" }[];
+  lanes: { label: string; short: string; kind: "makeup" | "hair" }[];
   arrive: number;
   touchUps: number;
   readyBy: number;
@@ -61,7 +62,8 @@ const wants = (s: Service, kind: "makeup" | "hair") => s === "both" || s === kin
 
 type Person = { name: string; short: string; group: Group; bride: boolean; needs: { kind: "makeup" | "hair"; mins: number }[] };
 
-function people(input: PlanInput, offersHair: boolean): Person[] {
+function people(input: PlanInput, offersHair: boolean, locale: Locale): Person[] {
+  const pl = locale === "pl";
   const list: Person[] = [];
   const add = (
     group: Group,
@@ -84,8 +86,10 @@ function people(input: PlanInput, offersHair: boolean): Person[] {
   add(
     "family",
     family,
-    (i) => (family === 1 ? "Mum" : i === 1 ? "Mum of the bride" : i === 2 ? "Mum of the groom" : `Family ${i}`),
-    (i) => (i === 1 ? "Mum" : i === 2 ? "Mum 2" : `F${i}`),
+    pl
+      ? (i) => (family === 1 ? "Mama" : i === 1 ? "Mama panny młodej" : i === 2 ? "Mama pana młodego" : `Rodzina ${i}`)
+      : (i) => (family === 1 ? "Mum" : i === 1 ? "Mum of the bride" : i === 2 ? "Mum of the groom" : `Family ${i}`),
+    pl ? (i) => (i === 1 ? "Mama" : i === 2 ? "Mama 2" : `R${i}`) : (i) => (i === 1 ? "Mum" : i === 2 ? "Mum 2" : `F${i}`),
     input.family.service,
     minutes.partyMakeup,
     minutes.partyHair,
@@ -95,8 +99,8 @@ function people(input: PlanInput, offersHair: boolean): Person[] {
   add(
     "bridesmaids",
     bm,
-    numbered(bm, "Bridesmaid"),
-    numbered(bm, "BM"),
+    numbered(bm, pl ? "Druhna" : "Bridesmaid"),
+    numbered(bm, pl ? "D" : "BM"),
     input.bridesmaids.service,
     minutes.partyMakeup + lash,
     minutes.partyHair,
@@ -105,8 +109,8 @@ function people(input: PlanInput, offersHair: boolean): Person[] {
   add(
     "flowerGirls",
     fg,
-    numbered(fg, "Flower girl"),
-    numbered(fg, "FG"),
+    numbered(fg, pl ? "Dziewczynka z kwiatami" : "Flower girl"),
+    numbered(fg, pl ? "Dz" : "FG"),
     input.flowerGirls.service,
     minutes.flowerGirlMakeup,
     minutes.flowerGirlHair,
@@ -115,14 +119,70 @@ function people(input: PlanInput, offersHair: boolean): Person[] {
   const brideNeeds: Person["needs"] = [];
   if (offersHair && input.bride.hair) brideNeeds.push({ kind: "hair", mins: minutes.bridalHair });
   brideNeeds.push({ kind: "makeup", mins: minutes.bridalMakeup });
-  list.push({ name: "Bride", short: "Bride", group: "bride", bride: true, needs: brideNeeds });
+  const bride = pl ? "Panna młoda" : "Bride";
+  list.push({ name: bride, short: bride, group: "bride", bride: true, needs: brideNeeds });
   return list;
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
-export function buildPlan(input: PlanInput, offersHair: boolean): Plan {
-  const list = people(input, offersHair);
+const planWords = {
+  en: {
+    makeupChair: "Makeup chair",
+    hairChair: "Hair chair",
+    makeupLane: "Makeup",
+    hairLane: "Hair",
+    times: (count: number, what: string) => (count === 1 ? what : `${count} x ${what}`),
+    bridal: "Bridal makeup, lashes included",
+    airbrush: "Airbrush finish for the bride",
+    bridalHair: "Bridal hair",
+    groupMakeup: (count: number, g: "family" | "bridesmaid" | "flowerGirl") =>
+      planWords.en.times(count, `${{ family: "family", bridesmaid: "bridesmaid", flowerGirl: "flower girl" }[g]} makeup`),
+    groupHair: (count: number, g: "family" | "bridesmaid" | "flowerGirl") =>
+      planWords.en.times(count, `${{ family: "family", bridesmaid: "bridesmaid", flowerGirl: "flower girl" }[g]} hair`),
+    lashes: (count: number) => planWords.en.times(count, "bridesmaid lashes"),
+    trial: "Bridal makeup trial in the studio",
+    hairTrial: "Bridal hair trial",
+    travel: "Travel",
+    quoted: "quoted when you enquire",
+    travelTo: (town: string) => `Travel to ${town}`,
+    travelWithin: (town: string) => `Travel within ${town}`,
+    free: "free",
+    early: (members: number) => `Early start before 7:00 am, ${members === 1 ? "1 artist" : `${members} artists`}`,
+  },
+  pl: {
+    makeupChair: "Fotel do makijażu",
+    hairChair: "Fotel fryzjerski",
+    makeupLane: "Makijaż",
+    hairLane: "Fryzury",
+    times: (count: number, what: string) => (count === 1 ? what : `${what} (${count})`),
+    bridal: "Makijaż ślubny z rzęsami",
+    airbrush: "Wykończenie aerografem dla panny młodej",
+    bridalHair: "Fryzura ślubna",
+    groupMakeup: (count: number, g: "family" | "bridesmaid" | "flowerGirl") => `Makijaż: ${plGroup(count, g)}`,
+    groupHair: (count: number, g: "family" | "bridesmaid" | "flowerGirl") => `Fryzura: ${plGroup(count, g)}`,
+    lashes: (count: number) => `Rzęsy: ${plGroup(count, "bridesmaid")}`,
+    trial: "Makijaż próbny w studiu",
+    hairTrial: "Próbna fryzura ślubna",
+    travel: "Dojazd",
+    quoted: "wycena przy zapytaniu",
+    travelTo: (town: string) => `Dojazd: ${town}`,
+    travelWithin: (town: string) => `Dojazd: ${town}`,
+    free: "bezpłatnie",
+    early: (members: number) => `Wczesny start przed 7:00, ${members} ${plPlural(members, "osoba", "osoby", "osób")} z zespołu`,
+  },
+};
+
+/** "druhna", or "druhny (4)": the group named in the estimate, with the count when there is more than one. */
+function plGroup(count: number, g: "family" | "bridesmaid" | "flowerGirl") {
+  const one = { family: "rodzina", bridesmaid: "druhna", flowerGirl: "dziewczynka z kwiatami" }[g];
+  const many = { family: "rodzina", bridesmaid: "druhny", flowerGirl: "dziewczynki z kwiatami" }[g];
+  return count === 1 ? one : `${many} (${count})`;
+}
+
+export function buildPlan(input: PlanInput, offersHair: boolean, locale: Locale = "en"): Plan {
+  const w = planWords[locale];
+  const list = people(input, offersHair, locale);
   const sum = (kind: "makeup" | "hair") => list.flatMap((p) => p.needs).reduce((t, n) => t + (n.kind === kind ? n.mins : 0), 0);
   const makeupMins = sum("makeup");
   const hairMins = sum("hair");
@@ -170,11 +230,13 @@ export function buildPlan(input: PlanInput, offersHair: boolean): Plan {
   const shift = touchUps - lastEnd;
   const lanes = [
     ...Array.from({ length: team.makeup }, (_, i) => ({
-      label: team.makeup === 1 ? "Makeup chair" : `Makeup chair ${i + 1}`,
+      label: team.makeup === 1 ? w.makeupChair : `${w.makeupChair} ${i + 1}`,
+      short: team.makeup === 1 ? w.makeupLane : `${w.makeupLane} ${i + 1}`,
       kind: "makeup" as const,
     })),
     ...Array.from({ length: team.hair }, (_, i) => ({
-      label: team.hair === 1 ? "Hair chair" : `Hair chair ${i + 1}`,
+      label: team.hair === 1 ? w.hairChair : `${w.hairChair} ${i + 1}`,
+      short: team.hair === 1 ? w.hairLane : `${w.hairLane} ${i + 1}`,
       kind: "hair" as const,
     })),
   ];
@@ -189,35 +251,30 @@ export function buildPlan(input: PlanInput, offersHair: boolean): Plan {
 
   // The estimate, line by line.
   const lines: Line[] = [];
-  const n = (count: number, what: string) => (count === 1 ? what : `${count} x ${what}`);
-  lines.push({ label: "Bridal makeup, lashes included", amount: prices.bridalMakeup });
-  if (input.bride.airbrush) lines.push({ label: "Airbrush finish for the bride", amount: prices.airbrush });
-  if (offersHair && input.bride.hair) lines.push({ label: "Bridal hair", amount: prices.bridalHair });
-  const group = (count: number, service: Service, label: string, mk: number, hr: number) => {
+  lines.push({ label: w.bridal, amount: prices.bridalMakeup });
+  if (input.bride.airbrush) lines.push({ label: w.airbrush, amount: prices.airbrush });
+  if (offersHair && input.bride.hair) lines.push({ label: w.bridalHair, amount: prices.bridalHair });
+  const group = (count: number, service: Service, g: "family" | "bridesmaid" | "flowerGirl", mk: number, hr: number) => {
     if (!count) return;
-    if (wants(service, "makeup") || !offersHair) lines.push({ label: n(count, `${label} makeup`), amount: count * mk });
-    if (offersHair && wants(service, "hair")) lines.push({ label: n(count, `${label} hair`), amount: count * hr });
+    if (wants(service, "makeup") || !offersHair) lines.push({ label: w.groupMakeup(count, g), amount: count * mk });
+    if (offersHair && wants(service, "hair")) lines.push({ label: w.groupHair(count, g), amount: count * hr });
   };
   group(input.family.count, input.family.service, "family", prices.partyMakeup, prices.partyHair);
   group(input.bridesmaids.count, input.bridesmaids.service, "bridesmaid", prices.partyMakeup, prices.partyHair);
   if (input.bridesmaids.count && input.bridesmaids.lashes && (wants(input.bridesmaids.service, "makeup") || !offersHair)) {
-    lines.push({ label: n(input.bridesmaids.count, "bridesmaid lashes"), amount: input.bridesmaids.count * prices.lashes });
+    lines.push({ label: w.lashes(input.bridesmaids.count), amount: input.bridesmaids.count * prices.lashes });
   }
-  group(input.flowerGirls.count, input.flowerGirls.service, "flower girl", prices.flowerGirlMakeup, prices.flowerGirlHair);
+  group(input.flowerGirls.count, input.flowerGirls.service, "flowerGirl", prices.flowerGirlMakeup, prices.flowerGirlHair);
   if (input.trial) {
-    lines.push({ label: "Bridal makeup trial in the studio", amount: prices.trial });
-    if (offersHair && input.bride.hair) lines.push({ label: "Bridal hair trial", amount: prices.hairTrial });
+    lines.push({ label: w.trial, amount: prices.trial });
+    if (offersHair && input.bride.hair) lines.push({ label: w.hairTrial, amount: prices.hairTrial });
   }
   const fee = travel.find((t) => t.town === input.town)?.fee;
-  if (fee === null || fee === undefined) lines.push({ label: "Travel", amount: null, note: "quoted when you enquire" });
-  else if (fee > 0) lines.push({ label: `Travel to ${input.town}`, amount: fee });
-  else lines.push({ label: `Travel within ${input.town}`, amount: 0, note: "free" });
+  if (fee === null || fee === undefined) lines.push({ label: w.travel, amount: null, note: w.quoted });
+  else if (fee > 0) lines.push({ label: w.travelTo(input.town), amount: fee });
+  else lines.push({ label: w.travelWithin(input.town), amount: 0, note: w.free });
   const members = team.makeup + team.hair;
-  if (arrive < earlyBefore)
-    lines.push({
-      label: `Early start before 7:00 am, ${members === 1 ? "1 artist" : `${members} artists`}`,
-      amount: members * prices.earlyStart,
-    });
+  if (arrive < earlyBefore) lines.push({ label: w.early(members), amount: members * prices.earlyStart });
 
   return {
     slots,

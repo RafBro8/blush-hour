@@ -18,7 +18,7 @@ const useToday = () =>
     () => null,
   );
 
-const groups = [...new Set(bookable.map((b) => b.group))];
+const groups = [...new Set(bookable.map((b) => b.group.en))];
 const longDate = (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
 /**
@@ -74,7 +74,7 @@ export function StudioBooking() {
         <p className="eyebrow !text-blush">Booked in</p>
         <h3 className="display mt-2 text-3xl md:text-4xl">See you soon, {done.name}!</h3>
         <p className="mt-3 max-w-xl text-lg text-ivory/85">
-          {service.name}, {longDate(day.date)} at {clock(time)}, from {money(service.price)}.
+          {service.name.en}, {longDate(day.date)} at {clock(time)}, from {money(service.price)}.
           {board.looks.length
             ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look goes" : "looks go"} to your artist.`
             : ""}
@@ -118,7 +118,7 @@ export function StudioBooking() {
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep">{g}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {bookable
-                  .filter((b) => b.group === g)
+                  .filter((b) => b.group.en === g)
                   .map((b) => (
                     <label
                       key={b.id}
@@ -135,7 +135,7 @@ export function StudioBooking() {
                         className="sr-only"
                       />
                       <span>
-                        <span className="block font-semibold">{b.name}</span>
+                        <span className="block font-semibold">{b.name.en}</span>
                         <span className={`text-xs ${serviceId === b.id ? "text-blush" : "text-ink-soft"}`}>{b.minutes} min</span>
                       </span>
                       <span className="shrink-0 font-display text-lg">{money(b.price)}</span>
@@ -242,7 +242,7 @@ export function StudioBooking() {
             {stepTitle(4, "Your details", time !== null)}
             {service && day && time !== null ? (
               <p className="mt-4 rounded-2xl bg-blush-soft px-4 py-3 text-sm text-ink">
-                <strong>{service.name}</strong>, {longDate(day.date)} at {clock(time)}, from {money(service.price)}
+                <strong>{service.name.en}</strong>, {longDate(day.date)} at {clock(time)}, from {money(service.price)}
               </p>
             ) : null}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">

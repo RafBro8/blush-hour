@@ -1,10 +1,27 @@
+import type { Locale } from "@/lib/i18n";
 import { clock, type Plan } from "@/lib/planner";
+
+const words = {
+  en: {
+    figure: "The morning, chair by chair",
+    span: (who: string, kind: string, from: string, to: string) => `${who}, ${kind}: ${from} to ${to}`,
+    kind: { makeup: "makeup", hair: "hair" },
+    legend: ["Makeup", "Hair", "Bride", "Ready"],
+  },
+  pl: {
+    figure: "Poranek, fotel po fotelu",
+    span: (who: string, kind: string, from: string, to: string) => `${who}, ${kind}: od ${from} do ${to}`,
+    kind: { makeup: "makijaż", hair: "fryzura" },
+    legend: ["Makijaż", "Fryzura", "Panna młoda", "Gotowe"],
+  },
+};
 
 /**
  * The morning as chair lanes: one row per chair, one bar per person, from
  * the team's arrival to the ready-by time. The bride's bars are berry.
  */
-export function MorningChart({ plan }: { plan: Plan }) {
+export function MorningChart({ plan, locale }: { plan: Plan; locale: Locale }) {
+  const t = words[locale];
   const from = Math.floor(plan.arrive / 60) * 60;
   const to = Math.ceil(plan.readyBy / 60) * 60;
   const span = to - from;
@@ -13,7 +30,7 @@ export function MorningChart({ plan }: { plan: Plan }) {
   const every = hours.length > 8 ? 2 : 1;
 
   return (
-    <figure className="mt-6" aria-label="The morning, chair by chair">
+    <figure className="mt-6" aria-label={t.figure}>
       <div className="grid grid-cols-[4.6rem_1fr] gap-x-3">
         <span />
         <div className="relative h-5 text-[0.65rem] text-ink-soft" aria-hidden="true">
@@ -25,14 +42,14 @@ export function MorningChart({ plan }: { plan: Plan }) {
                 className={`absolute -translate-x-1/2 whitespace-nowrap ${every === 1 && i % 2 ? "max-sm:hidden" : ""}`}
                 style={{ left: pct(h) }}
               >
-                {clock(h).replace(":00", "")}
+                {locale === "pl" ? clock(h, "pl") : clock(h).replace(":00", "")}
               </span>
             ) : null,
           )}
         </div>
         {plan.lanes.map((lane, li) => (
           <div key={lane.label} className="contents">
-            <span className="flex items-center text-xs font-medium text-ink-soft">{lane.label.replace(" chair", "")}</span>
+            <span className="flex items-center text-xs font-medium text-ink-soft">{lane.short}</span>
             <div className="relative my-1 h-9 rounded-lg bg-cream">
               {hours.map((h) => (
                 <span key={h} aria-hidden="true" className="absolute inset-y-0 w-px bg-gold/20" style={{ left: pct(h) }} />
@@ -42,7 +59,7 @@ export function MorningChart({ plan }: { plan: Plan }) {
                 .map((s) => (
                   <span
                     key={`${s.person}-${s.kind}`}
-                    title={`${s.person}, ${s.kind}: ${clock(s.start)} to ${clock(s.end)}`}
+                    title={t.span(s.person, t.kind[s.kind], clock(s.start, locale), clock(s.end, locale))}
                     className={`absolute inset-y-1 flex items-center justify-center overflow-hidden rounded-md text-[0.62rem] font-semibold ${
                       s.bride ? "bg-berry text-white" : lane.kind === "makeup" ? "bg-blush text-berry-deep" : "bg-gold/70 text-ink"
                     }`}
@@ -64,18 +81,18 @@ export function MorningChart({ plan }: { plan: Plan }) {
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-[5.35rem] text-[0.7rem] text-ink-soft">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-blush" /> Makeup
+          <span className="h-2.5 w-2.5 rounded-sm bg-blush" /> {t.legend[0]}
         </span>
         {plan.team.hair ? (
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-gold/70" /> Hair
+            <span className="h-2.5 w-2.5 rounded-sm bg-gold/70" /> {t.legend[1]}
           </span>
         ) : null}
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-berry" /> Bride
+          <span className="h-2.5 w-2.5 rounded-sm bg-berry" /> {t.legend[2]}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-0.5 bg-berry" /> Ready
+          <span className="h-2.5 w-0.5 bg-berry" /> {t.legend[3]}
         </span>
       </figcaption>
     </figure>
