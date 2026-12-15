@@ -6,6 +6,7 @@ import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 import photos from "@/data/photos.json";
 import { blushShades, lipShades, models } from "@/data/tryon";
 import { renderFrame, steady, type Landmarks, type Look } from "@/lib/tryon/render";
+import { localize, type Locale } from "@/lib/i18n";
 import { bookHref, plannerHref } from "@/lib/site";
 import { useTryOnLook } from "@/lib/tryonLook";
 
@@ -15,12 +16,84 @@ type Source = { kind: "camera" } | { kind: "model"; index: number } | { kind: "f
 /** Longest side a photo is worked on at: plenty for a phone screen, quick to track. */
 const PHOTO_MAX = 1280;
 
+const words = {
+  en: {
+    noCamera: "This browser cannot open the camera here. Try a model photo, or one of your own.",
+    denied: "The camera was not allowed. You can allow it in your browser settings, or try a model photo instead.",
+    missing: "We could not find a camera on this device. Try a model photo, or one of your own.",
+    failed: "The mirror could not start on this device. Try a model photo, or one of your own.",
+    badPhoto: "That photo could not be opened. Try another one.",
+    canvas: "Your face with the chosen lip colour and blush",
+    eyebrow: "Live try-on",
+    mirror: "Your mirror, with a little colour.",
+    pick: "Pick a lip colour and blush, and see them on your own face.",
+    start: "Start my camera",
+    model: "Or try it on a model photo",
+    loading: "Getting the mirror ready...",
+    look: "Look straight at the camera, in good light.",
+    noFace: "We could not find a face in this photo.",
+    without: "Without makeup",
+    hold: "Hold to compare",
+    save: "Save photo",
+    file: "my-blush-hour-look.jpg",
+    lip: "Lip colour",
+    noLip: "No lip",
+    blush: "Blush",
+    noBlush: "No blush",
+    strength: "Strength",
+    tryOn: "Try it on",
+    camera: "My camera",
+    modelLabel: (n: number) => `Model ${n}`,
+    mine: "A photo of mine",
+    book: "Book with this look",
+    plan: "Or plan a wedding morning with it",
+    privateStrong: "Private by design.",
+    private:
+      " Your camera and photos stay on your phone. Nothing is recorded, uploaded or saved, unless you tap Save photo. Booking with a look only passes on the colour names.",
+  },
+  pl: {
+    noCamera: "Ta przeglądarka nie może tu otworzyć kamery. Spróbuj na zdjęciu modelki albo na własnym.",
+    denied: "Kamera nie dostała zgody. Możesz ją włączyć w ustawieniach przeglądarki albo spróbować na zdjęciu modelki.",
+    missing: "Nie znaleźliśmy kamery w tym urządzeniu. Spróbuj na zdjęciu modelki albo na własnym.",
+    failed: "Lustro nie może się uruchomić na tym urządzeniu. Spróbuj na zdjęciu modelki albo na własnym.",
+    badPhoto: "Nie udało się otworzyć tego zdjęcia. Spróbuj innego.",
+    canvas: "Twoja twarz z wybranym kolorem szminki i różu",
+    eyebrow: "Przymierzalnia na żywo",
+    mirror: "Twoje lustro, z odrobiną koloru.",
+    pick: "Wybierz szminkę i róż i zobacz je na własnej twarzy.",
+    start: "Włącz kamerę",
+    model: "Albo przymierz na zdjęciu modelki",
+    loading: "Przygotowujemy lustro...",
+    look: "Patrz prosto w kamerę, w dobrym świetle.",
+    noFace: "Nie znaleźliśmy twarzy na tym zdjęciu.",
+    without: "Bez makijażu",
+    hold: "Przytrzymaj, by porównać",
+    save: "Zapisz zdjęcie",
+    file: "moj-makijaz-blush-hour.jpg",
+    lip: "Szminka",
+    noLip: "Bez szminki",
+    blush: "Róż",
+    noBlush: "Bez różu",
+    strength: "Intensywność",
+    tryOn: "Na czym przymierzyć",
+    camera: "Moja kamera",
+    modelLabel: (n: number) => `Modelka ${n}`,
+    mine: "Moje zdjęcie",
+    book: "Zarezerwuj z tym makijażem",
+    plan: "Albo zaplanuj z nim poranek ślubu",
+    privateStrong: "Prywatność przede wszystkim.",
+    private:
+      " Kamera i zdjęcia zostają na Twoim telefonie. Nic nie jest nagrywane, wysyłane ani zapisywane, chyba że klikniesz Zapisz zdjęcie. Rezerwacja z makijażem przekazuje tylko nazwy kolorów.",
+  },
+};
+
 /**
  * Live try-on: the front camera (or a photo) with lip colour and blush drawn
  * on in real time. Face tracking runs on the device with MediaPipe; frames
  * never leave the browser and nothing is saved unless the visitor saves it.
  */
-export function TryOn({ debug = false }: { debug?: boolean }) {
+export function TryOn({ locale, debug = false }: { locale: Locale; debug?: boolean }) {
+  const t = words[locale];
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -119,7 +192,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
     photo.current = null;
     if (!navigator.mediaDevices?.getUserMedia) {
       setMode("error");
-      setError("This browser cannot open the camera here. Try a model photo, or one of your own.");
+      setError(t.noCamera);
       return;
     }
     setMode("loading");
@@ -178,13 +251,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
       stopCamera();
       const name = e instanceof DOMException ? e.name : "";
       setMode("error");
-      setError(
-        name === "NotAllowedError"
-          ? "The camera was not allowed. You can allow it in your browser settings, or try a model photo instead."
-          : name === "NotFoundError" || name === "OverconstrainedError"
-            ? "We could not find a camera on this device. Try a model photo, or one of your own."
-            : "The mirror could not start on this device. Try a model photo, or one of your own.",
-      );
+      setError(name === "NotAllowedError" ? t.denied : name === "NotFoundError" || name === "OverconstrainedError" ? t.missing : t.failed);
     }
   };
 
@@ -210,7 +277,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
       setMode("photo");
     } catch {
       setMode("error");
-      setError("That photo could not be opened. Try another one.");
+      setError(t.badPhoto);
     }
   };
 
@@ -250,7 +317,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "my-blush-hour-look.jpg";
+        a.download = t.file;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
@@ -260,6 +327,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
   };
 
   const live = mode === "camera" || mode === "photo";
+  const shadeName = (s: { name: string; pl: string }) => (locale === "pl" ? s.pl : s.name);
   const swatch = (group: "lip" | "blush", name: string, hex: string | null) => {
     const chosen = look[group] === hex;
     return (
@@ -293,27 +361,27 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
         <canvas
           ref={canvas}
           className={`h-full w-full object-cover ${live ? "" : "invisible"}`}
-          aria-label={live ? "Your face with the chosen lip colour and blush" : undefined}
+          aria-label={live ? t.canvas : undefined}
           role="img"
         />
         <video ref={video} muted playsInline className="pointer-events-none absolute h-px w-px opacity-0" aria-hidden="true" />
 
         {mode === "idle" || mode === "error" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-8 text-center text-ivory">
-            <p className="eyebrow !text-blush">Live try-on</p>
-            <p className="display text-3xl">Your mirror, with a little colour.</p>
+            <p className="eyebrow !text-blush">{t.eyebrow}</p>
+            <p className="display text-3xl">{t.mirror}</p>
             {error ? (
               <p role="alert" className="rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/90">
                 {error}
               </p>
             ) : (
-              <p className="text-sm text-ivory/75">Pick a lip colour and blush, and see them on your own face.</p>
+              <p className="text-sm text-ivory/75">{t.pick}</p>
             )}
             <button type="button" onClick={startCamera} className="btn btn-light">
-              Start my camera
+              {t.start}
             </button>
             <button type="button" onClick={() => tryModel(0)} className="text-sm font-semibold text-ivory underline underline-offset-4">
-              Or try it on a model photo
+              {t.model}
             </button>
           </div>
         ) : null}
@@ -321,7 +389,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
         {mode === "loading" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-ivory" aria-live="polite">
             <span className="h-10 w-10 animate-spin rounded-full border-2 border-ivory/30 border-t-blush" aria-hidden="true" />
-            <p className="text-sm">Getting the mirror ready...</p>
+            <p className="text-sm">{t.loading}</p>
           </div>
         ) : null}
 
@@ -330,7 +398,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
             aria-live="polite"
             className="absolute inset-x-4 top-4 rounded-full bg-ink/80 px-4 py-2 text-center text-sm text-ivory backdrop-blur"
           >
-            {mode === "camera" ? "Look straight at the camera, in good light." : "We could not find a face in this photo."}
+            {mode === "camera" ? t.look : t.noFace}
           </p>
         ) : null}
 
@@ -346,10 +414,10 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
               onContextMenu={(e) => e.preventDefault()}
               className="min-h-11 select-none rounded-full bg-ivory/90 px-4 text-sm font-semibold text-ink backdrop-blur [-webkit-touch-callout:none]"
             >
-              {compare ? "Without makeup" : "Hold to compare"}
+              {compare ? t.without : t.hold}
             </button>
             <button type="button" onClick={save} className="min-h-11 rounded-full bg-berry px-4 text-sm font-semibold text-ivory">
-              Save photo
+              {t.save}
             </button>
           </div>
         ) : null}
@@ -357,22 +425,22 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
 
       <div className="grid gap-6 lg:gap-7">
         <fieldset>
-          <legend className="text-sm font-semibold text-ink">Lip colour</legend>
+          <legend className="text-sm font-semibold text-ink">{t.lip}</legend>
           <div className="-mx-5 mt-3 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:gap-y-3 lg:overflow-visible lg:px-0">
-            {lipShades.map((s) => swatch("lip", s.name, s.hex))}
-            {swatch("lip", "No lip", null)}
+            {lipShades.map((s) => swatch("lip", shadeName(s), s.hex))}
+            {swatch("lip", t.noLip, null)}
           </div>
         </fieldset>
         <fieldset>
-          <legend className="text-sm font-semibold text-ink">Blush</legend>
+          <legend className="text-sm font-semibold text-ink">{t.blush}</legend>
           <div className="-mx-5 mt-3 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:gap-y-3 lg:overflow-visible lg:px-0">
-            {blushShades.map((s) => swatch("blush", s.name, s.hex))}
-            {swatch("blush", "No blush", null)}
+            {blushShades.map((s) => swatch("blush", shadeName(s), s.hex))}
+            {swatch("blush", t.noBlush, null)}
           </div>
         </fieldset>
         <label>
           <span className="flex justify-between text-sm font-semibold text-ink">
-            Strength <span className="font-normal text-ink-soft">{Math.round(look.strength * 100)}%</span>
+            {t.strength} <span className="font-normal text-ink-soft">{Math.round(look.strength * 100)}%</span>
           </span>
           <input
             type="range"
@@ -385,7 +453,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
         </label>
 
         <div>
-          <p className="text-sm font-semibold text-ink">Try it on</p>
+          <p className="text-sm font-semibold text-ink">{t.tryOn}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -393,7 +461,7 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
               aria-pressed={source?.kind === "camera"}
               className={`min-h-11 rounded-full px-4 text-sm font-semibold ring-1 ${source?.kind === "camera" ? "bg-berry text-ivory ring-berry" : "bg-white text-ink ring-gold/40"}`}
             >
-              My camera
+              {t.camera}
             </button>
             {models.map((m, i) => (
               <button
@@ -403,13 +471,13 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
                 aria-pressed={source?.kind === "model" && source.index === i}
                 className={`min-h-11 rounded-full px-4 text-sm font-semibold ring-1 ${source?.kind === "model" && source.index === i ? "bg-berry text-ivory ring-berry" : "bg-white text-ink ring-gold/40"}`}
               >
-                {m.label}
+                {t.modelLabel(i + 1)}
               </button>
             ))}
             <label
               className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold ring-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-berry ${source?.kind === "file" ? "bg-berry text-ivory ring-berry" : "bg-white text-ink ring-gold/40"}`}
             >
-              A photo of mine
+              {t.mine}
               <input
                 type="file"
                 accept="image/*"
@@ -426,18 +494,22 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
 
         {chosen ? (
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link href={bookHref} onClick={keep} className="btn btn-primary">
-              Book with this look
+            <Link href={localize(bookHref, locale)} onClick={keep} className="btn btn-primary">
+              {t.book}
             </Link>
-            <Link href={plannerHref} onClick={keep} className="text-sm font-semibold text-berry underline underline-offset-4">
-              Or plan a wedding morning with it
+            <Link
+              href={localize(plannerHref, locale)}
+              onClick={keep}
+              className="text-sm font-semibold text-berry underline underline-offset-4"
+            >
+              {t.plan}
             </Link>
           </div>
         ) : null}
 
         <p className="rounded-2xl bg-blush-soft px-4 py-3 text-sm text-ink-soft">
-          <strong className="text-ink">Private by design.</strong> Your camera and photos stay on your phone. Nothing is recorded, uploaded
-          or saved, unless you tap Save photo. Booking with a look only passes on the colour names.
+          <strong className="text-ink">{t.privateStrong}</strong>
+          {t.private}
         </p>
 
         {debug ? (

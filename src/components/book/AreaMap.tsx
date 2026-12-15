@@ -1,4 +1,5 @@
-import { travel } from "@/data/prices";
+import { money, travel } from "@/data/prices";
+import type { Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 /**
@@ -23,20 +24,28 @@ const places: Record<string, { lat: number; lon: number; label: "left" | "right"
 const x = (lon: number) => 40 + (lon + 88.03) * 1087;
 const y = (lat: number) => 40 + (41.77 - lat) * 1450;
 const tone = (fee: number) => (fee === 0 ? "var(--color-berry)" : fee <= 50 ? "var(--color-blush-deep)" : "var(--color-gold)");
-const fee = (n: number) => (n === 0 ? "No travel fee" : `$${n}`);
+const words = {
+  en: {
+    none: "No travel fee",
+    label: `Map of the towns we travel to around ${site.town}, with travel fees. The full list is next to the map.`,
+    studio: (town: string) => `${town} studio`,
+  },
+  pl: {
+    none: "Bez opłaty za dojazd",
+    label: "Mapa miejscowości wokół Orland Parku, do których dojeżdżamy, z opłatami za dojazd. Pełna lista jest obok mapy.",
+    studio: (town: string) => `${town} (studio)`,
+  },
+};
 
-export function AreaMap() {
+export function AreaMap({ locale }: { locale: Locale }) {
+  const t = words[locale];
+  const fee = (n: number) => (n === 0 ? t.none : money(n, locale));
   const towns = travel.filter((t) => t.fee !== null && places[t.town]);
   const chicago = travel.find((t) => t.town === "Chicago");
   const home = places[site.town] ?? places["Orland Park"];
   return (
     <figure>
-      <svg
-        viewBox="0 0 420 480"
-        role="img"
-        aria-label={`Map of the towns we travel to around ${site.town}, with travel fees. The full list is next to the map.`}
-        className="h-auto w-full"
-      >
+      <svg viewBox="0 0 420 480" role="img" aria-label={t.label} className="h-auto w-full">
         <defs>
           <radialGradient id="area-glow">
             <stop offset="0" stopColor="var(--color-blush)" stopOpacity="0.9" />
@@ -76,11 +85,11 @@ export function AreaMap() {
           </g>
         ) : null}
 
-        {towns.map((t) => {
-          const p = places[t.town];
+        {towns.map((v) => {
+          const p = places[v.town];
           const cx = x(p.lon);
           const cy = y(p.lat);
-          const isHome = t.town === site.town;
+          const isHome = v.town === site.town;
           const at = {
             left: { x: cx - 12, y: cy - 1, anchor: "end" },
             right: { x: cx + 12, y: cy - 1, anchor: "start" },
@@ -88,19 +97,19 @@ export function AreaMap() {
             below: { x: cx, y: cy + 22, anchor: "middle" },
           }[p.label] as { x: number; y: number; anchor: "end" | "start" | "middle" };
           return (
-            <g key={t.town}>
+            <g key={v.town}>
               {isHome ? <circle cx={cx} cy={cy} r="16" fill="var(--color-berry)" fillOpacity="0.18" /> : null}
-              <circle cx={cx} cy={cy} r={isHome ? 8 : 6} fill={tone(t.fee!)} stroke="#fff" strokeWidth="2.5" />
+              <circle cx={cx} cy={cy} r={isHome ? 8 : 6} fill={tone(v.fee!)} stroke="#fff" strokeWidth="2.5" />
               <text
                 x={at.x}
                 y={at.y}
                 textAnchor={at.anchor}
                 className={`fill-ink ${isHome ? "text-[15px] font-bold" : "text-[13px] font-semibold"}`}
               >
-                {isHome ? `${t.town} studio` : t.town}
+                {isHome ? t.studio(v.town) : v.town}
               </text>
               <text x={at.x} y={at.y + 14} textAnchor={at.anchor} className="fill-ink-soft text-[11px]">
-                {fee(t.fee!)}
+                {fee(v.fee!)}
               </text>
             </g>
           );
@@ -108,7 +117,7 @@ export function AreaMap() {
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-berry" /> No travel fee
+          <span className="h-2.5 w-2.5 rounded-full bg-berry" /> {t.none}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-blush-deep" /> {fee(50)}

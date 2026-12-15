@@ -4,17 +4,30 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import photos from "@/data/photos.json";
 import { categories, type Look } from "@/data/gallery";
+import type { Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
 import { HeartButton } from "./HeartButton";
 
-type Props = { items: Look[]; index: number; onIndex: (i: number) => void; onClose: () => void };
+type Props = { items: Look[]; index: number; onIndex: (i: number) => void; onClose: () => void; locale: Locale };
+
+const words = {
+  en: { of: (t: string, i: number, n: number) => `${t}, ${i} of ${n}`, close: "Close", prev: "Previous look", next: "Next look" },
+  pl: {
+    of: (t: string, i: number, n: number) => `${t}, ${i} z ${n}`,
+    close: "Zamknij",
+    prev: "Poprzedni makijaż",
+    next: "Następny makijaż",
+  },
+};
 
 /**
  * Full-screen viewer. Arrow keys or a swipe to move, Escape to close.
  * Focus stays inside while it is open and goes back to the photo that opened it.
  */
-export function Viewer({ items, index, onIndex, onClose }: Props) {
+export function Viewer({ items, index, onIndex, onClose, locale }: Props) {
+  const t = words[locale];
   const look = items[index];
+  const title = look.title[locale];
   const photo = photos[look.photo];
   const dialog = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -61,7 +74,7 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
       ref={dialog}
       role="dialog"
       aria-modal="true"
-      aria-label={`${look.title}, ${index + 1} of ${count}`}
+      aria-label={t.of(title, index + 1, count)}
       className="viewer fixed inset-0 z-[70] flex flex-col bg-ink/95 text-ivory backdrop-blur-sm"
     >
       <div className="flex items-center justify-between px-5 py-3 sm:px-8">
@@ -72,7 +85,7 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
           ref={closeBtn}
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t.close}
           className="flex h-11 w-11 items-center justify-center rounded-full text-3xl leading-none text-ivory/80 hover:bg-ivory/10 hover:text-ivory"
         >
           &times;
@@ -95,7 +108,7 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
           src={photo.src}
           width={photo.width}
           height={photo.height}
-          alt={look.alt}
+          alt={look.alt[locale]}
           placeholder="blur"
           blurDataURL={photo.blur}
           sizes="(min-width: 640px) 80vw, 100vw"
@@ -104,7 +117,7 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
         <button
           type="button"
           onClick={() => go(-1)}
-          aria-label="Previous look"
+          aria-label={t.prev}
           className="absolute left-2 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/10 text-xl text-ivory hover:bg-ivory/20 sm:left-6"
         >
           &larr;
@@ -112,7 +125,7 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
         <button
           type="button"
           onClick={() => go(1)}
-          aria-label="Next look"
+          aria-label={t.next}
           className="absolute right-2 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ivory/10 text-xl text-ivory hover:bg-ivory/20 sm:right-6"
         >
           &rarr;
@@ -122,11 +135,11 @@ export function Viewer({ items, index, onIndex, onClose }: Props) {
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-blush">
-            {categories.find((c) => c.id === look.category)?.label}
+            {categories.find((c) => c.id === look.category)?.label[locale]}
           </p>
-          <p className="display mt-1 text-2xl sm:text-3xl">{look.title}</p>
+          <p className="display mt-1 text-2xl sm:text-3xl">{title}</p>
         </div>
-        <HeartButton variant="pill" saved={board.has(look.id)} onToggle={() => board.toggle(look.id)} title={look.title} />
+        <HeartButton variant="pill" saved={board.has(look.id)} onToggle={() => board.toggle(look.id)} title={title} locale={locale} />
       </div>
     </div>
   );

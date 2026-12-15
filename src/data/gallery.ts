@@ -1,21 +1,22 @@
 import type { PhotoName } from "@/components/Photo";
+import type { L } from "@/lib/i18n";
 
 export type LookCategory = "bridal" | "soft" | "full" | "hair";
 
-export const categories: { id: LookCategory; label: string; hair?: boolean }[] = [
-  { id: "bridal", label: "Bridal" },
-  { id: "soft", label: "Soft glam" },
-  { id: "full", label: "Full glam" },
-  { id: "hair", label: "Hair", hair: true },
+export const categories: { id: LookCategory; label: L; hair?: boolean }[] = [
+  { id: "bridal", label: { en: "Bridal", pl: "Ślubne" } },
+  { id: "soft", label: { en: "Soft glam", pl: "Delikatny glam" } },
+  { id: "full", label: { en: "Full glam", pl: "Mocny glam" } },
+  { id: "hair", label: { en: "Hair", pl: "Fryzury" }, hair: true },
 ];
 
 export type Look = {
   /** Stable id: saved on the visitor's Look board, so do not rename. */
   id: string;
   photo: PhotoName;
-  title: string;
+  title: L;
   category: LookCategory;
-  alt: string;
+  alt: L;
   position?: string;
 };
 
@@ -27,110 +28,152 @@ export const gallery: Look[] = [
   {
     id: "lashes-last",
     photo: "bridal-lashes-smile",
-    title: "Lashes, last thing",
+    title: { en: "Lashes, last thing", pl: "Rzęsy na sam koniec" },
     category: "bridal",
-    alt: "A smiling bride having lashes brushed through before her wedding",
+    alt: {
+      en: "A smiling bride having lashes brushed through before her wedding",
+      pl: "Uśmiechnięta panna młoda podczas czesania rzęs przed ślubem",
+    },
   },
   {
     id: "pink-winged",
     photo: "look-pink-soft",
-    title: "Pink, soft and winged",
+    title: { en: "Pink, soft and winged", pl: "Róż, miękko i z kreską" },
     category: "soft",
-    alt: "Soft pink eyeshadow, winged liner and a glossy nude lip",
+    alt: {
+      en: "Soft pink eyeshadow, winged liner and a glossy nude lip",
+      pl: "Różowy cień do powiek, kreska i błyszczące usta w kolorze nude",
+    },
   },
   {
     id: "smoke-berry",
     photo: "look-bold-berry",
-    title: "Smoke and berry",
+    title: { en: "Smoke and berry", pl: "Dymne oko i jagodowe usta" },
     category: "full",
-    alt: "Smoky brown eyes with a deep berry lip",
+    alt: { en: "Smoky brown eyes with a deep berry lip", pl: "Przydymione brązowe oczy i głęboka jagodowa szminka" },
   },
   {
     id: "low-updo",
     photo: "hair-updo",
-    title: "The low updo",
+    title: { en: "The low updo", pl: "Niskie upięcie" },
     category: "hair",
-    alt: "A stylist pinning a crystal comb into a bride's low twisted updo",
+    alt: {
+      en: "A stylist pinning a crystal comb into a bride's low twisted updo",
+      pl: "Stylistka wpina kryształowy grzebyk w niskie, skręcone upięcie panny młodej",
+    },
     position: "50% 30%",
   },
   {
     id: "blush-layers",
     photo: "artist-blush",
-    title: "Blush, built in layers",
+    title: { en: "Blush, built in layers", pl: "Róż nakładany warstwami" },
     category: "bridal",
-    alt: "An artist sweeping pink blush onto a bride's cheek, a winged liner already in place",
+    alt: {
+      en: "An artist sweeping pink blush onto a bride's cheek, a winged liner already in place",
+      pl: "Makijażystka muska policzek panny młodej różem, kreska jest już gotowa",
+    },
   },
   {
     id: "rose-gold",
     photo: "look-gold-hoops",
-    title: "Rose and gold",
+    title: { en: "Rose and gold", pl: "Róż i złoto" },
     category: "soft",
-    alt: "Glowing skin, defined brows and a soft rose lip with gold hoops",
+    alt: {
+      en: "Glowing skin, defined brows and a soft rose lip with gold hoops",
+      pl: "Promienna cera, podkreślone brwi, delikatna różana szminka i złote kolczyki",
+    },
   },
-  { id: "classic-red", photo: "look-red-classic", title: "Classic red", category: "full", alt: "A classic red lip with fluttery lashes" },
+  {
+    id: "classic-red",
+    photo: "look-red-classic",
+    title: { en: "Classic red", pl: "Klasyczna czerwień" },
+    category: "full",
+    alt: { en: "A classic red lip with fluttery lashes", pl: "Klasyczna czerwona szminka i podkręcone rzęsy" },
+  },
   {
     id: "lace-laughter",
     photo: "bride-lace-smile",
-    title: "Lace and laughter",
+    title: { en: "Lace and laughter", pl: "Koronka i śmiech" },
     category: "bridal",
-    alt: "A bride laughing while her bridesmaids help her get ready",
+    alt: {
+      en: "A bride laughing while her bridesmaids help her get ready",
+      pl: "Roześmiana panna młoda, której druhny pomagają się przygotować",
+    },
   },
   {
     id: "flower-vine",
     photo: "bridal-hair-accessory",
-    title: "Waves and a flower vine",
+    title: { en: "Waves and a flower vine", pl: "Fale i kwiatowa ozdoba" },
     category: "hair",
-    alt: "Loose bridal waves with a delicate floral hair vine",
+    alt: { en: "Loose bridal waves with a delicate floral hair vine", pl: "Luźne ślubne fale z delikatną kwiatową ozdobą we włosach" },
   },
   {
     id: "cobalt-sweep",
     photo: "look-editorial-blue",
-    title: "Cobalt sweep",
+    title: { en: "Cobalt sweep", pl: "Kobaltowe oko" },
     category: "full",
-    alt: "A bold sweep of cobalt eyeshadow across deep brown skin",
+    alt: { en: "A bold sweep of cobalt eyeshadow across deep brown skin", pl: "Odważne pociągnięcie kobaltowego cienia na ciemnej skórze" },
   },
   {
     id: "setting-spray",
     photo: "studio-chair",
-    title: "Set to last all night",
+    title: { en: "Set to last all night", pl: "Utrwalony na całą noc" },
     category: "bridal",
-    alt: "A bride with her eyes closed as an artist mists her makeup with setting spray",
+    alt: {
+      en: "A bride with her eyes closed as an artist mists her makeup with setting spray",
+      pl: "Panna młoda z zamkniętymi oczami, gdy makijażystka utrwala makijaż sprayem",
+    },
     position: "50% 30%",
   },
   {
     id: "freckles-free",
     photo: "look-natural-glow",
-    title: "Freckles, left free",
+    title: { en: "Freckles, left free", pl: "Piegi bez ukrywania" },
     category: "soft",
-    alt: "Freckled skin left fresh and natural with defined brows",
+    alt: {
+      en: "Freckled skin left fresh and natural with defined brows",
+      pl: "Piegowata cera, świeża i naturalna, z podkreślonymi brwiami",
+    },
   },
   {
     id: "red-evening",
     photo: "look-red-evening",
-    title: "Red for the evening",
+    title: { en: "Red for the evening", pl: "Czerwień na wieczór" },
     category: "full",
-    alt: "A woman with a classic red lip and winged liner, smiling at the camera",
+    alt: {
+      en: "A woman with a classic red lip and winged liner, smiling at the camera",
+      pl: "Kobieta z klasyczną czerwoną szminką i kreską, uśmiechnięta do aparatu",
+    },
   },
   {
     id: "babys-breath",
     photo: "bridal-hair-flowers",
-    title: "Baby's breath braid",
+    title: { en: "Baby's breath braid", pl: "Warkocz z gipsówką" },
     category: "hair",
-    alt: "A loose braid woven with baby's breath flowers",
+    alt: { en: "A loose braid woven with baby's breath flowers", pl: "Luźny warkocz przepleciony gipsówką" },
   },
   {
     id: "final-check",
     photo: "bridal-chair",
-    title: "The final check",
+    title: { en: "The final check", pl: "Ostatnie poprawki" },
     category: "bridal",
-    alt: "A bride in a lace robe having her makeup finished by an artist",
+    alt: {
+      en: "A bride in a lace robe having her makeup finished by an artist",
+      pl: "Panna młoda w koronkowym szlafroku podczas wykańczania makijażu",
+    },
   },
   {
     id: "violet-sparkle",
     photo: "look-sparkle",
-    title: "Violet sparkle",
+    title: { en: "Violet sparkle", pl: "Fioletowy błysk" },
     category: "full",
-    alt: "Shimmering violet eyeshadow and a fuchsia lip",
+    alt: { en: "Shimmering violet eyeshadow and a fuchsia lip", pl: "Mieniący się fioletowy cień i fuksjowa szminka" },
   },
-  { id: "roses-soft", photo: "bride-roses", title: "Roses and soft skin", category: "bridal", alt: "A bride holding a bouquet of roses" },
+  {
+    id: "roses-soft",
+    photo: "bride-roses",
+    title: { en: "Roses and soft skin", pl: "Róże i delikatna cera" },
+    category: "bridal",
+    alt: { en: "A bride holding a bouquet of roses", pl: "Panna młoda z bukietem róż" },
+  },
 ];

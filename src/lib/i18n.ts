@@ -13,18 +13,11 @@ export const polishPaths: Partial<Record<string, string>> = {
   "/": "/pl",
   "/services": "/pl/uslugi",
   "/bridal": "/pl/sluby",
-};
-
-/** Every Polish address once the whole site is translated, for reference while it is built. */
-export const plannedPolishPaths = {
-  "/": "/pl",
-  "/services": "/pl/uslugi",
-  "/bridal": "/pl/sluby",
   "/gallery": "/pl/galeria",
   "/try-on": "/pl/przymierz",
   "/about": "/pl/o-nas",
   "/book": "/pl/rezerwacja",
-} as const;
+};
 
 function split(href: string) {
   const i = href.search(/[?#]/);

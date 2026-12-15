@@ -74,8 +74,8 @@ export function SavedLooks({ tone = "light", locale = "en" }: { tone?: "light" |
           <p className={`text-sm font-semibold ${strong}`}>{t.board(board.looks.length)}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {board.looks.map((l) => (
-              <li key={l.id} className="relative h-16 w-12 overflow-hidden rounded-xl ring-1 ring-gold/40" title={l.title}>
-                <Photo name={l.photo} alt={l.title} sizes="48px" position={l.position ?? "50% 25%"} />
+              <li key={l.id} className="relative h-16 w-12 overflow-hidden rounded-xl ring-1 ring-gold/40" title={l.title[locale]}>
+                <Photo name={l.photo} alt={l.title[locale]} sizes="48px" position={l.position ?? "50% 25%"} />
               </li>
             ))}
           </ul>

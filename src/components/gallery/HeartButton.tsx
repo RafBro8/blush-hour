@@ -1,6 +1,23 @@
 "use client";
 
-type Props = { saved: boolean; onToggle: () => void; title: string; variant?: "overlay" | "pill" };
+import type { Locale } from "@/lib/i18n";
+
+type Props = { saved: boolean; onToggle: () => void; title: string; locale: Locale; variant?: "overlay" | "pill" };
+
+const words = {
+  en: {
+    remove: (t: string) => `Remove ${t} from your Look board`,
+    save: (t: string) => `Save ${t} to your Look board`,
+    on: "On your Look board",
+    add: "Save to my Look board",
+  },
+  pl: {
+    remove: (t: string) => `Usuń z tablicy inspiracji: ${t}`,
+    save: (t: string) => `Zapisz na tablicy inspiracji: ${t}`,
+    on: "Na Twojej tablicy",
+    add: "Zapisz na mojej tablicy",
+  },
+};
 
 export function HeartIcon({ filled, className = "h-5 w-5" }: { filled: boolean; className?: string }) {
   return (
@@ -17,8 +34,9 @@ export function HeartIcon({ filled, className = "h-5 w-5" }: { filled: boolean; 
 }
 
 /** Save a look to the Look board, or take it off again. */
-export function HeartButton({ saved, onToggle, title, variant = "overlay" }: Props) {
-  const label = saved ? `Remove ${title} from your Look board` : `Save ${title} to your Look board`;
+export function HeartButton({ saved, onToggle, title, locale, variant = "overlay" }: Props) {
+  const t = words[locale];
+  const label = saved ? t.remove(title) : t.save(title);
   if (variant === "pill") {
     return (
       <button
@@ -31,7 +49,7 @@ export function HeartButton({ saved, onToggle, title, variant = "overlay" }: Pro
         }`}
       >
         <HeartIcon filled={saved} />
-        {saved ? "On your Look board" : "Save to my Look board"}
+        {saved ? t.on : t.add}
       </button>
     );
   }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
+import type { Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
 import { describeLook, useTryOnLook } from "@/lib/tryonLook";
 import { bookable, dayKey, isSaturday, nextDays, slots, type Day } from "@/lib/booking";
@@ -19,13 +20,84 @@ const useToday = () =>
   );
 
 const groups = [...new Set(bookable.map((b) => b.group.en))];
-const longDate = (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+const tag = { en: "en-US", pl: "pl-PL" } as const;
+
+const words = {
+  en: {
+    name: "Please add your name.",
+    contact: "Please add a phone number or an email address, so we can confirm.",
+    booked: "Booked in",
+    seeYou: (name: string) => `See you soon, ${name}!`,
+    summary: (service: string, date: string, time: string, price: string) => `${service}, ${date} at ${time}, from ${price}`,
+    looks: (n: number) => ` Your ${n} saved ${n === 1 ? "look goes" : "looks go"} to your artist.`,
+    tryOn: (d: string) => ` Your try-on colours (${d}) go too.`,
+    reminder: " We will send a reminder the day before.",
+    demo: "Demo site: nothing was booked, sent or saved.",
+    again: "Book something else",
+    step1: "What would you like?",
+    step2: "Pick a day",
+    step3: "Pick a time",
+    step4: "Your details",
+    loading: "Loading the calendar...",
+    closed: "Closed",
+    closedShort: "Closed",
+    full: "Full",
+    length: (date: string, minutes: number) => `${date}, ${minutes} minutes.`,
+    saturday: " Saturday mornings are kept for weddings, so studio visits start at noon.",
+    taken: "Taken: ",
+    first: "Choose a service and a day first.",
+    yourName: "Your name",
+    either: "Phone or email, whichever suits you.",
+    phone: "Phone",
+    email: "Email",
+    notes: "Anything we should know? (optional)",
+    placeholder: "The occasion, your outfit, sensitive skin...",
+    confirm: "Confirm my booking",
+    change: "Free to change up to 24 hours before. Prefer to talk? Call or text",
+  },
+  pl: {
+    name: "Podaj swoje imię.",
+    contact: "Podaj numer telefonu albo adres e-mail, żebyśmy mogli potwierdzić wizytę.",
+    booked: "Zarezerwowane",
+    // No name: a Polish greeting needs it in the vocative (Anno, not Anna), which code cannot do reliably.
+    seeYou: () => "Do zobaczenia!",
+    summary: (service: string, date: string, time: string, price: string) => `${service}, ${date}, godz. ${time}, od ${price}`,
+    looks: (n: number) => (n === 1 ? " Zapisany makijaż przekażemy zespołowi." : ` Zapisane makijaże (${n}) przekażemy zespołowi.`),
+    tryOn: (d: string) => ` Kolory z przymierzalni też: ${d}.`,
+    reminder: " Dzień wcześniej wyślemy przypomnienie.",
+    demo: "Strona demo: nic nie zostało zarezerwowane, wysłane ani zapisane.",
+    again: "Zarezerwuj coś jeszcze",
+    step1: "Na co masz ochotę?",
+    step2: "Wybierz dzień",
+    step3: "Wybierz godzinę",
+    step4: "Twoje dane",
+    loading: "Ładowanie kalendarza...",
+    closed: "Nieczynne",
+    // A phone-width day cell fits about 40 px: "Nieczynne" shows from sm up, a cross below it.
+    closedShort: "\u00d7",
+    full: "Pełny",
+    length: (date: string, minutes: number) => `${date}, ${minutes} min.`,
+    saturday: " Soboty do południa rezerwujemy dla ślubów, więc wizyty w studiu zaczynają się od 12:00.",
+    taken: "Zajęte: ",
+    first: "Najpierw wybierz usługę i dzień.",
+    yourName: "Imię",
+    either: "Telefon albo e-mail, jak Ci wygodniej.",
+    phone: "Telefon",
+    email: "E-mail",
+    notes: "Coś, o czym powinniśmy wiedzieć? (opcjonalnie)",
+    placeholder: "Okazja, strój, wrażliwa skóra...",
+    confirm: "Potwierdź rezerwację",
+    change: "Zmiana bezpłatna do 24 godzin przed wizytą. Wolisz porozmawiać? Zadzwoń albo napisz SMS:",
+  },
+};
 
 /**
  * Studio booking demo: service, day, time, details. A real studio's own booking
  * tool takes this place; this shows the visitor how quick it will feel.
  */
-export function StudioBooking() {
+export function StudioBooking({ locale }: { locale: Locale }) {
+  const t = words[locale];
+  const longDate = (d: Date) => d.toLocaleDateString(tag[locale], { weekday: "long", month: "long", day: "numeric" });
   const today = useToday();
   const board = useLookBoard();
   const tryOn = useTryOnLook();
@@ -62,8 +134,8 @@ export function StudioBooking() {
     const name = String(f.get("name") ?? "").trim();
     const phone = String(f.get("phone") ?? "").trim();
     const email = String(f.get("email") ?? "").trim();
-    if (!name) return setError("Please add your name.");
-    if (!phone && !email) return setError("Please add a phone number or an email address, so we can confirm.");
+    if (!name) return setError(t.name);
+    if (!phone && !email) return setError(t.contact);
     setError("");
     setDone({ name: name.split(" ")[0] });
   };
@@ -71,16 +143,15 @@ export function StudioBooking() {
   if (done && service && day && time !== null) {
     return (
       <div ref={top} aria-live="polite" className="scroll-mt-28 rounded-[2rem] bg-berry p-6 text-ivory md:p-10">
-        <p className="eyebrow !text-blush">Booked in</p>
-        <h3 className="display mt-2 text-3xl md:text-4xl">See you soon, {done.name}!</h3>
+        <p className="eyebrow !text-blush">{t.booked}</p>
+        <h3 className="display mt-2 text-3xl md:text-4xl">{t.seeYou(done.name)}</h3>
         <p className="mt-3 max-w-xl text-lg text-ivory/85">
-          {service.name.en}, {longDate(day.date)} at {clock(time)}, from {money(service.price)}.
-          {board.looks.length
-            ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look goes" : "looks go"} to your artist.`
-            : ""}
-          {tryOn.look ? ` Your try-on colours (${describeLook(tryOn.look)}) go too.` : ""} We will send a reminder the day before.
+          {t.summary(service.name[locale], longDate(day.date), clock(time, locale), money(service.price, locale))}.
+          {board.looks.length ? t.looks(board.looks.length) : ""}
+          {tryOn.look ? t.tryOn(describeLook(tryOn.look, locale)) : ""}
+          {t.reminder}
         </p>
-        <p className="mt-5 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">Demo site: nothing was booked, sent or saved.</p>
+        <p className="mt-5 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">{t.demo}</p>
         <button
           type="button"
           onClick={() => {
@@ -91,7 +162,7 @@ export function StudioBooking() {
           }}
           className="btn btn-light mt-6"
         >
-          Book something else
+          {t.again}
         </button>
       </div>
     );
@@ -111,11 +182,13 @@ export function StudioBooking() {
   return (
     <div ref={top} className="grid scroll-mt-28 gap-10">
       <fieldset>
-        {stepTitle(1, "What would you like?", true)}
+        {stepTitle(1, t.step1, true)}
         <div className="mt-5 space-y-6">
           {groups.map((g) => (
             <div key={g}>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep">{g}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-deep">
+                {bookable.find((b) => b.group.en === g)!.group[locale]}
+              </p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {bookable
                   .filter((b) => b.group.en === g)
@@ -135,10 +208,10 @@ export function StudioBooking() {
                         className="sr-only"
                       />
                       <span>
-                        <span className="block font-semibold">{b.name.en}</span>
+                        <span className="block font-semibold">{b.name[locale]}</span>
                         <span className={`text-xs ${serviceId === b.id ? "text-blush" : "text-ink-soft"}`}>{b.minutes} min</span>
                       </span>
-                      <span className="shrink-0 font-display text-lg">{money(b.price)}</span>
+                      <span className="shrink-0 whitespace-nowrap font-display text-lg">{money(b.price, locale)}</span>
                     </label>
                   ))}
               </div>
@@ -148,10 +221,10 @@ export function StudioBooking() {
       </fieldset>
 
       <fieldset ref={step2} disabled={!service} className={`scroll-mt-28 transition-opacity ${service ? "" : "opacity-45"}`}>
-        {stepTitle(2, "Pick a day", !!service)}
+        {stepTitle(2, t.step2, !!service)}
         <div className="mt-5">
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-            {today === null ? <p className="col-span-7 text-sm text-ink-soft">Loading the calendar...</p> : null}
+            {today === null ? <p className="col-span-7 text-sm text-ink-soft">{t.loading}</p> : null}
             {days.map((d) => {
               const can = d.open && !d.full;
               const chosen = day?.key === d.key;
@@ -180,11 +253,22 @@ export function StudioBooking() {
                     className="sr-only"
                   />
                   <span className="text-[0.65rem] font-semibold uppercase sm:text-xs">
-                    {d.date.toLocaleDateString("en-US", { weekday: "short" })}
+                    {d.date.toLocaleDateString(tag[locale], { weekday: "short" }).replace(".", "")}
                   </span>
                   <span className="display text-xl sm:text-2xl">{d.date.getDate()}</span>
                   <span className="text-[0.6rem] sm:text-[0.7rem]">
-                    {!d.open ? "Closed" : d.full ? "Full" : d.date.toLocaleDateString("en-US", { month: "short" })}
+                    {!d.open ? (
+                      <>
+                        <span aria-hidden="true" className="sm:hidden">
+                          {t.closedShort}
+                        </span>
+                        <span className="sr-only sm:not-sr-only">{t.closed}</span>
+                      </>
+                    ) : d.full ? (
+                      t.full
+                    ) : (
+                      d.date.toLocaleDateString(tag[locale], { month: "short" }).replace(".", "")
+                    )}
                   </span>
                 </label>
               );
@@ -194,21 +278,21 @@ export function StudioBooking() {
       </fieldset>
 
       <fieldset ref={step3} disabled={!day || !service} className={`scroll-mt-28 transition-opacity ${day && service ? "" : "opacity-45"}`}>
-        {stepTitle(3, "Pick a time", !!(day && service))}
+        {stepTitle(3, t.step3, !!(day && service))}
         {day && service ? (
           <>
             <p className="mt-3 text-sm text-ink-soft">
-              {longDate(day.date)}, {service.minutes} minutes.
-              {isSaturday(day) ? " Saturday mornings are kept for weddings, so studio visits start at noon." : ""}
+              {t.length(longDate(day.date), service.minutes)}
+              {isSaturday(day) ? t.saturday : ""}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {times.map((t) => (
+              {times.map((slot) => (
                 <label
-                  key={t.start}
+                  key={slot.start}
                   className={`flex min-h-11 items-center justify-center rounded-full text-sm font-semibold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-berry ${
-                    time === t.start
+                    time === slot.start
                       ? "bg-berry text-ivory ring-berry"
-                      : t.free
+                      : slot.free
                         ? "cursor-pointer bg-white text-ink ring-gold/35 hover:ring-berry"
                         : "bg-cream/60 text-ink-soft/50 line-through ring-transparent"
                   }`}
@@ -216,60 +300,63 @@ export function StudioBooking() {
                   <input
                     type="radio"
                     name="time"
-                    value={t.start}
-                    disabled={!t.free}
-                    checked={time === t.start}
+                    value={slot.start}
+                    disabled={!slot.free}
+                    checked={time === slot.start}
                     onChange={() => {
-                      setTime(t.start);
+                      setTime(slot.start);
                       reveal(step4.current);
                     }}
                     className="sr-only"
                   />
-                  <span className="sr-only">{t.free ? "" : "Taken: "}</span>
-                  {clock(t.start)}
+                  <span className="sr-only">{slot.free ? "" : t.taken}</span>
+                  {clock(slot.start, locale)}
                 </label>
               ))}
             </div>
           </>
         ) : (
-          <p className="mt-3 text-sm text-ink-soft">Choose a service and a day first.</p>
+          <p className="mt-3 text-sm text-ink-soft">{t.first}</p>
         )}
       </fieldset>
 
       <div ref={step4} className={`scroll-mt-28 transition-opacity ${time !== null ? "" : "pointer-events-none opacity-45"}`}>
         <form onSubmit={submit} noValidate>
           <fieldset disabled={time === null}>
-            {stepTitle(4, "Your details", time !== null)}
+            {stepTitle(4, t.step4, time !== null)}
             {service && day && time !== null ? (
               <p className="mt-4 rounded-2xl bg-blush-soft px-4 py-3 text-sm text-ink">
-                <strong>{service.name.en}</strong>, {longDate(day.date)} at {clock(time)}, from {money(service.price)}
+                <strong>{service.name[locale]}</strong>
+                {t.summary("", longDate(day.date), clock(time, locale), money(service.price, locale))}
               </p>
             ) : null}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="Your name" name="name" autoComplete="name" className="sm:col-span-2" />
-              <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">Phone or email, whichever suits you.</p>
-              <Field label="Phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" />
-              <Field label="Email" name="email" type="email" autoComplete="email" />
+              <Field label={t.yourName} name="name" autoComplete="name" className="sm:col-span-2" />
+              <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">{t.either}</p>
+              <Field label={t.phone} name="phone" type="tel" inputMode="tel" autoComplete="tel" />
+              <Field label={t.email} name="email" type="email" autoComplete="email" />
               <label className="sm:col-span-2">
-                <span className="text-sm font-semibold text-ink">Anything we should know? (optional)</span>
+                <span className="text-sm font-semibold text-ink">{t.notes}</span>
                 <textarea
                   name="notes"
                   rows={3}
-                  placeholder="The occasion, your outfit, sensitive skin..."
+                  placeholder={t.placeholder}
                   className="mt-2 block w-full rounded-2xl border-0 bg-white px-4 py-3 text-ink ring-1 ring-gold/40 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-berry"
                 />
               </label>
               <div className="sm:col-span-2">
-                <SavedLooks />
+                <SavedLooks locale={locale} />
               </div>
               <p aria-live="polite" className="text-sm font-medium text-berry sm:col-span-2">
                 {error}
               </p>
               <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
                 <button type="submit" className="btn btn-primary">
-                  Confirm my booking
+                  {t.confirm}
                 </button>
-                <p className="text-xs text-ink-soft">Free to change up to 24 hours before. Prefer to talk? Call or text {site.phone}.</p>
+                <p className="text-xs text-ink-soft">
+                  {t.change} <span className="whitespace-nowrap">{site.phone}</span>.
+                </p>
               </div>
             </div>
           </fieldset>
