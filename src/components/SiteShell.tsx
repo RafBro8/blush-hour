@@ -7,10 +7,15 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { LANG_KEY, type Locale } from "@/lib/i18n";
 
 // Display serif with a soft, warm optical size; self-hosted by next/font, so
-// visitors never make a request to Google. latin-ext covers Polish.
+// visitors never make a request to Google.
+//
+// `subsets` only picks which files are preloaded. The Polish letters (latin-ext)
+// are still in the stylesheet and download when a page uses them, so they are
+// not preloaded: with them, six font files (about 550 KB) competed with the
+// hero photo on a slow phone connection.
 const fraunces = Fraunces({
   variable: "--font-fraunces",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   style: ["normal", "italic"],
   axes: ["SOFT", "opsz"],
 });
@@ -18,7 +23,7 @@ const fraunces = Fraunces({
 // Friendly, very readable sans for everything else.
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
 });
 
 /**

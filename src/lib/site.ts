@@ -8,6 +8,8 @@
 export const site = {
   name: "Blush Hour",
   legalName: "Blush Hour Makeup Studio",
+  /** The live address: canonical and language links are written in full from it. */
+  url: "https://blush-hour.vercel.app",
   tagline: "Your glow, right on time.",
   description:
     "Makeup for wedding mornings, big nights and every day in between, with hair styling too. A makeup studio in Orland Park, Illinois, travelling across the south-west suburbs.",

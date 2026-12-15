@@ -8,6 +8,7 @@ type Props = {
   alt: string;
   sizes: string;
   className?: string;
+  /** The page's main photo: preloaded and fetched ahead of everything else. */
   priority?: boolean;
   /** CSS object-position, to keep a face in frame when the photo is cropped. */
   position?: string;
@@ -22,7 +23,8 @@ export function Photo({ name, alt, sizes, className = "", priority = false, posi
       alt={alt}
       fill
       sizes={sizes}
-      priority={priority}
+      preload={priority}
+      fetchPriority={priority ? "high" : undefined}
       placeholder="blur"
       blurDataURL={p.blur}
       className={`object-cover ${className}`}

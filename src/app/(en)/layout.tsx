@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import "../globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: `${site.name} | Makeup${site.offersHair ? " & Hair" : ""} Studio in ${site.town}, IL`,
   description: site.description,
   // A demo: kept out of search results, while crawling stays allowed.
