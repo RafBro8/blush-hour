@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { ClockFace } from "@/components/ClockFace";
 import { ArrowIcon } from "@/components/Icons";
-import { sampleMorning } from "@/data/home";
 import { money } from "@/data/prices";
-import { plannerHref } from "@/lib/site";
+import { buildPlan, clock, defaultInput, keyMoments, whoLine } from "@/lib/planner";
+import { plannerHref, site } from "@/lib/site";
 
 /** A preview of the wedding-morning planner: one sample morning, laid out the way the planner shows it. */
 export function PlannerTeaser() {
+  const input = defaultInput(site.offersHair);
+  const plan = buildPlan(input, site.offersHair);
+  const moments = keyMoments(plan);
   return (
     <section id="planner" className="relative overflow-clip bg-ink text-ivory">
       <div
@@ -46,14 +49,14 @@ export function PlannerTeaser() {
             <div className="flex items-baseline justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-berry">Sample morning</p>
-                <p className="display mt-1 text-2xl">Ready by {sampleMorning.readyBy}</p>
-                <p className="text-sm text-ink-soft">{sampleMorning.people}</p>
+                <p className="display mt-1 text-2xl">Ready by {clock(plan.readyBy)}</p>
+                <p className="text-sm text-ink-soft">{whoLine(input)}</p>
               </div>
             </div>
             <ol className="mt-6 space-y-0">
-              {sampleMorning.steps.map((s) => (
-                <li key={s.time + s.who} className="relative grid grid-cols-[3.6rem_1fr] gap-3 pb-4">
-                  <span className="pt-0.5 text-sm font-semibold tabular-nums text-berry">{s.time}</span>
+              {moments.map((s) => (
+                <li key={`${s.time}-${s.who}-${s.what}`} className="relative grid grid-cols-[3.6rem_1fr] gap-3 pb-4">
+                  <span className="pt-0.5 text-sm font-semibold tabular-nums text-berry">{clock(s.time).replace(/ [ap]m$/, "")}</span>
                   <div className="relative border-l-2 border-blush pl-4">
                     <span className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-2 border-ivory bg-berry" />
                     <p className="font-semibold">{s.who}</p>
@@ -62,14 +65,14 @@ export function PlannerTeaser() {
                 </li>
               ))}
               <li className="grid grid-cols-[3.6rem_1fr] gap-3">
-                <span className="text-sm font-semibold tabular-nums text-berry">2:00</span>
+                <span className="text-sm font-semibold tabular-nums text-berry">{clock(plan.readyBy).replace(/ [ap]m$/, "")}</span>
                 <p className="display rounded-xl bg-blush-soft px-4 py-2 text-lg text-berry-deep">Everyone ready. Photos!</p>
               </li>
             </ol>
             <div className="gold-rule my-5" />
             <div className="flex items-center justify-between">
               <span className="text-sm text-ink-soft">Estimate, trial included</span>
-              <span className="display text-2xl text-ink">from {money(sampleMorning.estimate)}</span>
+              <span className="display text-2xl text-ink">from {money(plan.total)}</span>
             </div>
           </div>
         </div>

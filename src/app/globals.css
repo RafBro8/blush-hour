@@ -162,6 +162,16 @@
   }
 }
 
+/* "Save as PDF" on the planner prints the plan, not the website around it. */
+@media print {
+  body {
+    background: #fff;
+  }
+  .reveal {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -36,22 +36,7 @@ export const services: {
   },
 ];
 
-/** A sample morning for the planner preview; the planner itself builds these from real answers. */
-export const sampleMorning = {
-  readyBy: "2:00 pm",
-  people: "Bride, mum and four bridesmaids",
-  estimate: 1385,
-  steps: [
-    { time: "8:30", who: "Team arrives", what: "Set up by the best window light" },
-    { time: "8:45", who: "Mum", what: "Makeup, then hair" },
-    { time: "9:45", who: "Bridesmaids", what: "Two chairs at once, makeup and hair" },
-    { time: "11:45", who: "Bride", what: "Hair and veil placement" },
-    { time: "12:30", who: "Bride", what: "Makeup and lashes" },
-    { time: "1:30", who: "Everyone", what: "Touch-ups and getting-ready photos" },
-  ],
-};
-
-export const looks: { photo: PhotoName; label: string; alt: string; position?: string }[] = [
+export const looks: { photo: PhotoName; label: string; alt: string; position?: string; hair?: boolean }[] = [
   { photo: "look-pink-soft", label: "Soft glam", alt: "Soft pink eyeshadow, winged liner and a glossy nude lip" },
   { photo: "bridal-lashes-smile", label: "Bridal", alt: "A smiling bride having lashes brushed through before her wedding" },
   { photo: "look-bold-berry", label: "Full glam", alt: "Smoky brown eyes with a deep berry lip" },
@@ -59,7 +44,7 @@ export const looks: { photo: PhotoName; label: string; alt: string; position?: s
   { photo: "bride-lace-smile", label: "Bridal", alt: "A bride laughing while her bridesmaids help her get ready" },
   { photo: "look-editorial-blue", label: "Editorial", alt: "A bold sweep of cobalt eyeshadow across deep brown skin" },
   { photo: "look-red-classic", label: "Classic red", alt: "A classic red lip with fluttery lashes" },
-  { photo: "bridal-hair-flowers", label: "Bridal hair", alt: "A loose braid woven with baby's breath flowers" },
+  { photo: "bridal-hair-flowers", label: "Bridal hair", alt: "A loose braid woven with baby's breath flowers", hair: true },
   { photo: "look-sparkle", label: "Party", alt: "Shimmering violet eyeshadow and a fuchsia lip" },
   { photo: "look-natural-glow", label: "Natural", alt: "Freckled skin left fresh and natural with defined brows" },
 ];

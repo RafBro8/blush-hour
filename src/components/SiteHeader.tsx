@@ -22,7 +22,7 @@ export function SiteHeader() {
   // full-screen menu to the header's own height.
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-gold/25 bg-ivory/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 print:hidden border-b border-gold/25 bg-ivory/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:h-[4.5rem]">
           <Link href="/" className="text-[1.7rem] md:text-[1.9rem]" onClick={() => setOpen(false)}>
             <Logo />

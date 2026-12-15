@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
 import { services } from "@/data/home";
 import { money } from "@/data/prices";
@@ -47,6 +49,10 @@ export function Services() {
           </li>
         ))}
       </ul>
+      <Link href="/services" className="btn btn-ghost mt-10">
+        See every service and price
+        <ArrowIcon />
+      </Link>
     </section>
   );
 }

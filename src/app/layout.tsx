@@ -23,7 +23,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} | Makeup & Hair Studio in ${site.town}, IL`,
+  title: `${site.name} | Makeup${site.offersHair ? " & Hair" : ""} Studio in ${site.town}, IL`,
   description: site.description,
   // A demo: kept out of search results, while crawling stays allowed.
   robots: { index: false, follow: false },

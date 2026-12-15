@@ -4,14 +4,15 @@ import { Logo } from "./Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink pb-28 pt-16 text-ivory/75 md:pb-10">
+    <footer className="print:hidden bg-ink pb-28 pt-16 text-ivory/75 md:pb-10">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" className="text-4xl">
             <Logo tone="dark" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            Makeup first, hair too. A studio in {site.town}, {site.state}, travelling to wedding venues across the south-west suburbs.
+            {site.offersHair ? "Makeup first, hair too." : "Makeup, and only makeup."} A studio in {site.town}, {site.state}, travelling to
+            wedding venues across the south-west suburbs.
           </p>
           <p className="mt-4 text-sm">
             <span className="text-blush">Mówimy po polsku.</span> We speak Polish.

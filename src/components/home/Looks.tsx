@@ -1,8 +1,10 @@
 import { Photo } from "@/components/Photo";
-import { looks } from "@/data/home";
+import { looks as all } from "@/data/home";
+import { site } from "@/lib/site";
 
 /** A slow filmstrip of finished looks. Becomes the doorway to the gallery once it is built. */
 export function Looks() {
+  const looks = all.filter((l) => site.offersHair || !l.hair);
   const strip = (hidden: boolean) => (
     <ul className="flex shrink-0 items-start gap-4 pr-4" aria-hidden={hidden || undefined}>
       {looks.map((l, i) => (

@@ -37,14 +37,14 @@ export const site = {
  * entry points at the matching section of the home page.
  */
 export const nav = [
-  { label: "Services", href: "/#services" },
-  { label: "Wedding mornings", href: "/#planner" },
+  { label: "Services", href: "/services" },
+  { label: "Wedding mornings", href: "/bridal" },
   { label: "Looks", href: "/#looks" },
   { label: "Reviews", href: "/#reviews" },
   { label: "Visit", href: "/#visit" },
 ] as const;
 
-/** Where "Book" goes. Becomes /book when the booking page is built. */
+/** Where "Book" goes. Becomes /book when the booking page is built (stage 3). */
 export const bookHref = "/#visit";
-/** Where the wedding planner lives. Built in stage 2. */
+/** The wedding-morning planner. */
 export const plannerHref = "/bridal#planner";
