@@ -77,8 +77,8 @@ export const reviews = [
     detail: "Gala night, Tinley Park",
   },
   {
-    quote: "Mama i ja, jedna po drugiej na tym samym fotelu. Przepiękny makijaż i bardzo spokojny poranek.",
-    translation: "Mum and I, one after the other in the same chair. Beautiful makeup and a very calm morning.",
+    quote: "Córka i ja, jedna po drugiej na tym samym fotelu. Przepiękny makijaż i bardzo spokojny poranek przed ślubem.",
+    translation: "My daughter and I, one after the other in the same chair. Beautiful makeup and a very calm wedding morning.",
     name: "Agnieszka W.",
     detail: "Mother of the bride, Orland Park",
     lang: "pl",

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
+import { useLookBoard } from "@/lib/lookboard";
 import { clock, whoLine, type Plan, type PlanInput } from "@/lib/planner";
 import { site } from "@/lib/site";
 
@@ -16,6 +18,7 @@ export function CheckDate({ plan, input, onClose }: Props) {
   const [error, setError] = useState("");
   const today = new Date().toISOString().slice(0, 10);
   const box = useRef<HTMLElement>(null);
+  const board = useLookBoard();
 
   // Bring the form (and later the thank-you) into view, and put the cursor in the first field.
   useEffect(() => {
@@ -46,7 +49,9 @@ export function CheckDate({ plan, input, onClose }: Props) {
         <h3 className="display mt-2 text-3xl">Thank you, {sent.name}!</h3>
         <p className="mt-3 text-ivory/85">
           Your morning for {nice(sent.date)} is with {site.name}: ready by {clock(plan.readyBy)}, {whoLine(input).toLowerCase()}, estimated
-          from {money(plan.total)}. We reply within one working day, usually much sooner.
+          from {money(plan.total)}.
+          {board.looks.length ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look is" : "looks are"} with it too.` : ""}{" "}
+          We reply within one working day, usually much sooner.
         </p>
         <p className="mt-4 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">Demo site: nothing was sent and nothing was saved.</p>
         <button type="button" onClick={onClose} className="btn btn-light mt-5">
@@ -75,6 +80,9 @@ export function CheckDate({ plan, input, onClose }: Props) {
             className="mt-2 block w-full rounded-2xl border-0 bg-ivory px-4 py-3 text-ink ring-1 ring-gold/40 placeholder:text-ink-soft/60 focus:ring-2 focus:ring-berry"
           />
         </label>
+        <div className="sm:col-span-2">
+          <SavedLooks />
+        </div>
         <p aria-live="polite" className="text-sm font-medium text-berry sm:col-span-2">
           {error}
         </p>

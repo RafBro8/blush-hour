@@ -139,6 +139,14 @@
   .btn-light:hover {
     background: #fff;
   }
+  /* A quiet second button on dark backgrounds. */
+  .btn-outline-light {
+    color: var(--color-ivory);
+    box-shadow: inset 0 0 0 1.5px rgb(251 246 242 / 0.45);
+  }
+  .btn-outline-light:hover {
+    background: rgb(251 246 242 / 0.1);
+  }
   .gold-rule {
     height: 1px;
     background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
@@ -158,6 +166,26 @@
         opacity: 0;
         transform: translateY(24px);
       }
+    }
+  }
+}
+
+/* The Look board heart pops when it fills; the viewer fades in. */
+@media (prefers-reduced-motion: no-preference) {
+  .heart.is-saved {
+    animation: heart-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  @keyframes heart-pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  .viewer {
+    animation: viewer-in 0.25s ease-out;
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
     }
   }
 }

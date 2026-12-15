@@ -21,22 +21,12 @@ export function Visit() {
             <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-berry" />
             Studio in {site.town}, {site.state}. On location across the south-west suburbs.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Areas we travel to">
-            {site.serviceArea.map((t) => (
-              <li key={t} className="rounded-full bg-ivory px-3 py-1 text-xs font-medium text-ink-soft ring-1 ring-gold/30">
-                {t}
-              </li>
-            ))}
-          </ul>
-
-          <dl className="mt-6 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-            {site.hours.map((h) => (
-              <div key={h.days} className="contents">
-                <dt className="font-semibold text-ink">{h.days}</dt>
-                <dd className="text-ink-soft">{h.time}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="mt-3 text-sm text-ink-soft">
+            Open {site.hours[0].days}, {site.hours[0].time}, and on Saturdays.{" "}
+            <Link href="/book#visit" className="font-semibold text-berry underline underline-offset-4">
+              Hours and travel fees
+            </Link>
+          </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link href={bookHref} className="btn btn-primary">

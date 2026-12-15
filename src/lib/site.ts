@@ -32,19 +32,16 @@ export const site = {
   credit: { label: "Designed & Built by Good Looking Digital", href: "https://goodlookingdigital.com" },
 } as const;
 
-/**
- * The menu. Only pages that exist are listed; until a page is built its
- * entry points at the matching section of the home page.
- */
+/** The menu. Only pages that exist are listed. */
 export const nav = [
   { label: "Services", href: "/services" },
   { label: "Wedding mornings", href: "/bridal" },
-  { label: "Looks", href: "/#looks" },
-  { label: "Reviews", href: "/#reviews" },
-  { label: "Visit", href: "/#visit" },
+  { label: "Gallery", href: "/gallery" },
+  { label: "About", href: "/about" },
+  { label: "Visit", href: "/book#visit" },
 ] as const;
 
-/** Where "Book" goes. Becomes /book when the booking page is built (stage 3). */
-export const bookHref = "/#visit";
+/** Where "Book" goes. */
+export const bookHref = "/book";
 /** The wedding-morning planner. */
 export const plannerHref = "/bridal#planner";

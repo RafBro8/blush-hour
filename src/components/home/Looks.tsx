@@ -1,8 +1,10 @@
+import Link from "next/link";
+import { ArrowIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
 import { looks as all } from "@/data/home";
 import { site } from "@/lib/site";
 
-/** A slow filmstrip of finished looks. Becomes the doorway to the gallery once it is built. */
+/** A slow filmstrip of finished looks: the doorway to the gallery. */
 export function Looks() {
   const looks = all.filter((l) => site.offersHair || !l.hair);
   const strip = (hidden: boolean) => (
@@ -26,7 +28,13 @@ export function Looks() {
             Soft, bold, <em className="font-normal text-berry">or somewhere in between.</em>
           </h2>
         </div>
-        <p className="max-w-xs text-ink-soft">Every face is different. Every look starts with a conversation about yours.</p>
+        <div className="max-w-xs">
+          <p className="text-ink-soft">Every face is different. Every look starts with a conversation about yours.</p>
+          <Link href="/gallery" className="mt-3 inline-flex items-center gap-2 font-semibold text-berry underline-offset-4 hover:underline">
+            See the gallery and save your favourites
+            <ArrowIcon />
+          </Link>
+        </div>
       </div>
       <div className="mt-12 flex w-max animate-filmstrip hover:[animation-play-state:paused]">
         {strip(false)}
