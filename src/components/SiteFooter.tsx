@@ -1,27 +1,48 @@
 import Link from "next/link";
+import { localize, type Locale } from "@/lib/i18n";
 import { nav, site } from "@/lib/site";
 import { Logo } from "./Logo";
 
-export function SiteFooter() {
+export function SiteFooter({ locale }: { locale: Locale }) {
+  const pl = locale === "pl";
+  const hours = pl ? site.pl.hours : site.hours;
   return (
     <footer className="print:hidden bg-ink pb-28 pt-16 text-ivory/75 md:pb-10">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Link href="/" className="text-4xl">
+          <Link href={localize("/", locale)} className="text-4xl">
             <Logo tone="dark" />
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            {site.offersHair ? "Makeup first, hair too." : "Makeup, and only makeup."} A studio in {site.town}, {site.state}, travelling to
-            wedding venues across the south-west suburbs.
-          </p>
+          {pl ? (
+            <p className="mt-4 max-w-sm text-sm leading-relaxed">
+              {site.offersHair ? "Przede wszystkim makijaż, do tego fryzury." : "Makijaż i tylko makijaż."} Studio w Orland Parku w stanie{" "}
+              {site.pl.state}, z dojazdem na śluby w całej południowo-zachodniej części przedmieść Chicago.
+            </p>
+          ) : (
+            <p className="mt-4 max-w-sm text-sm leading-relaxed">
+              {site.offersHair ? "Makeup first, hair too." : "Makeup, and only makeup."} A studio in {site.town}, {site.state}, travelling
+              to wedding venues across the south-west suburbs.
+            </p>
+          )}
           <p className="mt-4 text-sm">
-            <span className="text-blush">Mówimy po polsku.</span> We speak Polish.
+            {pl ? (
+              <>
+                <span className="text-blush">Mówimy po polsku</span> i po angielsku.
+              </>
+            ) : (
+              <>
+                <span lang="pl" className="text-blush">
+                  Mówimy po polsku.
+                </span>{" "}
+                We speak Polish.
+              </>
+            )}
           </p>
         </div>
         <div>
-          <p className="eyebrow !text-blush">Visit</p>
+          <p className="eyebrow !text-blush">{pl ? "Odwiedź nas" : "Visit"}</p>
           <dl className="mt-4 space-y-2 text-sm">
-            {site.hours.map((h) => (
+            {hours.map((h) => (
               <div key={h.days}>
                 <dt className="font-semibold text-ivory">{h.days}</dt>
                 <dd>{h.time}</dd>
@@ -30,12 +51,12 @@ export function SiteFooter() {
           </dl>
         </div>
         <div>
-          <p className="eyebrow !text-blush">Explore</p>
+          <p className="eyebrow !text-blush">{pl ? "Na skróty" : "Explore"}</p>
           <ul className="mt-4 space-y-2 text-sm">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-white">
-                  {item.label}
+                <Link href={localize(item.href, locale)} className="hover:text-white">
+                  {item.label[locale]}
                 </Link>
               </li>
             ))}
@@ -52,12 +73,12 @@ export function SiteFooter() {
         <div className="mt-6 flex flex-col gap-3 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="mr-2 rounded-full border border-blush/50 px-2 py-0.5 font-semibold uppercase tracking-wider text-blush">
-              Demo site
+              {pl ? "Strona demo" : "Demo site"}
             </span>
-            {site.name} is a fictional business. Photos from Unsplash.
+            {pl ? `${site.name} to fikcyjna firma. Zdjęcia z Unsplash.` : `${site.name} is a fictional business. Photos from Unsplash.`}
           </p>
           <a href={site.credit.href} className="font-semibold text-ivory hover:text-blush">
-            {site.credit.label}
+            {pl ? site.pl.credit : site.credit.label}
           </a>
         </div>
       </div>

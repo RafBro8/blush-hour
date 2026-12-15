@@ -4,6 +4,7 @@
  * estimate. Pure functions, no React, so the maths can be tested on its own.
  */
 import { earlyBefore, minutes, prices, travel } from "@/data/prices";
+import { plPlural, type Locale } from "@/lib/i18n";
 
 export type Service = "makeup" | "hair" | "both";
 
@@ -231,11 +232,12 @@ export function buildPlan(input: PlanInput, offersHair: boolean): Plan {
   };
 }
 
-/** 840 -> "2:00 pm". */
-export function clock(mins: number) {
+/** 840 -> "2:00 pm" in English, "14:00" in Polish. */
+export function clock(mins: number, locale: Locale = "en") {
   const m = ((mins % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
   const mm = String(m % 60).padStart(2, "0");
+  if (locale === "pl") return `${h}:${mm}`;
   return `${h % 12 === 0 ? 12 : h % 12}:${mm} ${h < 12 ? "am" : "pm"}`;
 }
 
@@ -286,8 +288,16 @@ export function decodePlan(query: string, fallback: PlanInput): PlanInput {
   }
 }
 
-/** "Bride, 2 mums and 4 bridesmaids". */
-export function whoLine(input: PlanInput) {
+/** "Bride, 2 mums and 4 bridesmaids"; "Panna młoda, 2 mamy i 4 druhny". */
+export function whoLine(input: PlanInput, locale: Locale = "en") {
+  if (locale === "pl") {
+    const parts = ["Panna młoda"];
+    const add = (n: number, one: string, few: string, many: string) => n && parts.push(`${n} ${plPlural(n, one, few, many)}`);
+    add(input.family.count, "mama", "mamy", "mam");
+    add(input.bridesmaids.count, "druhna", "druhny", "druhen");
+    add(input.flowerGirls.count, "dziewczynka z kwiatami", "dziewczynki z kwiatami", "dziewczynek z kwiatami");
+    return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} i ${parts.at(-1)}`;
+  }
   const parts = ["Bride"];
   const add = (n: number, one: string, many: string) => n && parts.push(n === 1 ? `1 ${one}` : `${n} ${many}`);
   add(input.family.count, "mum", "mums");
@@ -297,21 +307,45 @@ export function whoLine(input: PlanInput) {
 }
 
 /** The handful of moments that tell the story of the morning, for short previews. */
-export function keyMoments(plan: Plan) {
+const momentWords = {
+  en: {
+    group: { family: "Mums", bridesmaids: "Bridesmaids", flowerGirls: "Flower girls" },
+    arrive: ["Team arrives", "Set up by the best window light"],
+    both: "Makeup and hair, side by side",
+    hair: "Hair",
+    makeup: "Makeup",
+    bride: "Bride",
+    brideHair: "Hair and veil",
+    brideMakeup: "Makeup and lashes",
+    end: ["Everyone", "Touch-ups and getting-ready photos"],
+  },
+  pl: {
+    group: { family: "Mamy", bridesmaids: "Druhny", flowerGirls: "Dziewczynki z kwiatami" },
+    arrive: ["Przyjazd zespołu", "Rozstawiamy się przy najlepszym świetle z okna"],
+    both: "Makijaż i fryzura, równolegle",
+    hair: "Fryzura",
+    makeup: "Makijaż",
+    bride: "Panna młoda",
+    brideHair: "Fryzura i welon",
+    brideMakeup: "Makijaż i rzęsy",
+    end: ["Wszyscy", "Poprawki i zdjęcia z przygotowań"],
+  },
+};
+
+export function keyMoments(plan: Plan, locale: Locale = "en") {
+  const w = momentWords[locale];
   const first = (g: Group) => plan.slots.find((s) => s.group === g);
-  const label: Record<Exclude<Group, "bride">, string> = { family: "Mums", bridesmaids: "Bridesmaids", flowerGirls: "Flower girls" };
-  const moments: { time: number; who: string; what: string }[] = [
-    { time: plan.arrive, who: "Team arrives", what: "Set up by the best window light" },
-  ];
+  const label: Record<Exclude<Group, "bride">, string> = w.group;
+  const moments: { time: number; who: string; what: string }[] = [{ time: plan.arrive, who: w.arrive[0], what: w.arrive[1] }];
   for (const g of ["family", "bridesmaids", "flowerGirls"] as const) {
     const s = first(g);
     if (!s) continue;
     const kinds = new Set(plan.slots.filter((x) => x.group === g).map((x) => x.kind));
-    const what = kinds.size === 2 ? "Makeup and hair, side by side" : kinds.has("hair") ? "Hair" : "Makeup";
+    const what = kinds.size === 2 ? w.both : kinds.has("hair") ? w.hair : w.makeup;
     moments.push({ time: s.start, who: label[g], what });
   }
   for (const s of plan.slots.filter((x) => x.bride))
-    moments.push({ time: s.start, who: "Bride", what: s.kind === "hair" ? "Hair and veil" : "Makeup and lashes" });
-  moments.push({ time: plan.touchUps, who: "Everyone", what: "Touch-ups and getting-ready photos" });
+    moments.push({ time: s.start, who: w.bride, what: s.kind === "hair" ? w.brideHair : w.brideMakeup });
+  moments.push({ time: plan.touchUps, who: w.end[0], what: w.end[1] });
   return moments.sort((a, b) => a.time - b.time);
 }

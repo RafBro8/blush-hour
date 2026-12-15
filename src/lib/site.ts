@@ -30,16 +30,29 @@ export const site = {
   // the services menu and the wedding-morning planner.
   offersHair: true,
   credit: { label: "Designed & Built by Good Looking Digital", href: "https://goodlookingdigital.com" },
+  /** The Polish site's versions of the words above. Town names are declined by hand in the copy (w Orland Parku). */
+  pl: {
+    description:
+      "Makijaż na poranek ślubu, wielkie wyjścia i na co dzień, a do tego fryzury. Studio makijażu w Orland Parku w stanie Illinois, z dojazdem na południowo-zachodnie przedmieścia Chicago.",
+    state: "Illinois",
+    hours: [
+      { days: "Od wtorku do piątku", time: "od 10:00 do 19:00" },
+      { days: "Sobota", time: "od 7:00 do 16:00, najpierw śluby" },
+      { days: "Niedziela", time: "Śluby i wydarzenia po umówieniu" },
+      { days: "Poniedziałek", time: "Nieczynne" },
+    ],
+    credit: "Projekt i realizacja: Good Looking Digital",
+  },
 } as const;
 
-/** The menu. Only pages that exist are listed. */
+/** The menu. Only pages that exist are listed; links pass through localize() for the Polish site. */
 export const nav = [
-  { label: "Services", href: "/services" },
-  { label: "Wedding mornings", href: "/bridal" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Try on", href: "/try-on" },
-  { label: "About", href: "/about" },
-  { label: "Visit", href: "/book#visit" },
+  { label: { en: "Services", pl: "Usługi" }, href: "/services" },
+  { label: { en: "Wedding mornings", pl: "Śluby" }, href: "/bridal" },
+  { label: { en: "Gallery", pl: "Galeria" }, href: "/gallery" },
+  { label: { en: "Try on", pl: "Przymierz" }, href: "/try-on" },
+  { label: { en: "About", pl: "O nas" }, href: "/about" },
+  { label: { en: "Visit", pl: "Kontakt" }, href: "/book#visit" },
 ] as const;
 
 /** Where "Book" goes. */

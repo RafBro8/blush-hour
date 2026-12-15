@@ -7,19 +7,21 @@ import { Services } from "@/components/home/Services";
 import { Steps } from "@/components/home/Steps";
 import { TryOnTeaser } from "@/components/home/TryOnTeaser";
 import { Visit } from "@/components/home/Visit";
+import type { Locale } from "@/lib/i18n";
 
-export default function Home() {
+/** The home page, in either language. */
+export function HomeView({ locale }: { locale: Locale }) {
   return (
     <main id="main">
-      <Hero />
-      <Ribbon />
-      <Services />
-      <PlannerTeaser />
-      <Looks />
-      <TryOnTeaser />
-      <Steps />
-      <Reviews />
-      <Visit />
+      <Hero locale={locale} />
+      <Ribbon locale={locale} />
+      <Services locale={locale} />
+      <PlannerTeaser locale={locale} />
+      <Looks locale={locale} />
+      <TryOnTeaser locale={locale} />
+      <Steps locale={locale} />
+      <Reviews locale={locale} />
+      <Visit locale={locale} />
     </main>
   );
 }

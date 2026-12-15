@@ -32,6 +32,9 @@ const csp = [
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Two page shells (English and Polish, each with its own lang) means no single
+  // root layout to build a 404 from, so app/global-not-found.tsx serves it.
+  experimental: { globalNotFound: true },
   devIndicators: false,
   async headers() {
     return [

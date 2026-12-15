@@ -60,4 +60,6 @@ export const travel: { town: string; fee: number | null }[] = [
   { town: "Somewhere else", fee: null },
 ];
 
-export const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+/** $1,770 in English; 1770 $ in Polish, where the currency follows the number. */
+export const money = (n: number, locale: "en" | "pl" = "en") =>
+  locale === "pl" ? `${n.toLocaleString("pl-PL")}\u00a0$` : `$${n.toLocaleString("en-US")}`;
