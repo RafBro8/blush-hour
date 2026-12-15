@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/*
+ * Blush Hour design system.
+ * Warm ivory ground, blush for softness, berry for everything that should pop,
+ * champagne gold for fine lines, deep plum ink for text.
+ */
+@theme {
+  --color-ivory: #fbf6f2;
+  --color-cream: #f6ece5;
+  --color-blush: #f2c4c0;
+  --color-blush-soft: #f9e1dd;
+  --color-blush-deep: #e59c97;
+  --color-berry: #8e2f56;
+  --color-berry-deep: #6f2141;
+  --color-berry-bright: #b23c6c;
+  --color-gold: #c8a27a;
+  --color-gold-deep: #8a6540;
+  --color-ink: #2a1b22;
+  --color-ink-soft: #5b4650;
+
+  --font-display: var(--font-fraunces), "Georgia", serif;
+  --font-sans: var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
+
+  --radius-arch: 999px 999px 1.5rem 1.5rem;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-filmstrip: marquee 70s linear infinite;
+  --animate-tick: tick 60s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes tick {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Sections that a header link jumps to stop below the sticky header. */
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+  ::selection {
+    background: var(--color-blush);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-berry);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* A fieldset's min-content width once made a phone layout 1050px wide on Born to Party. */
+  fieldset {
+    min-inline-size: 0;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-berry);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: var(--color-berry);
+    color: #fff;
+    box-shadow: 0 10px 24px -12px rgb(142 47 86 / 0.7);
+  }
+  .btn-primary:hover {
+    background: var(--color-berry-deep);
+    box-shadow: 0 14px 28px -12px rgb(142 47 86 / 0.8);
+  }
+  .btn-ghost {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  .btn-light {
+    background: var(--color-ivory);
+    color: var(--color-berry-deep);
+  }
+  .btn-light:hover {
+    background: #fff;
+  }
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  }
+}
+
+/* Scroll-in reveal where the browser supports it; everything is visible otherwise. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { bookHref, nav, site } from "@/lib/site";
+import { CloseIcon, MenuIcon, PhoneIcon } from "./Icons";
+import { Logo } from "./Logo";
+
+export function SiteHeader() {
+  const [open, setOpen] = useState(false);
+
+  // Lock the page behind the open menu, and close it with Escape.
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // The menu is a sibling of the header, not a child: the header's backdrop
+  // blur makes it the containing block for fixed children, which clipped a
+  // full-screen menu to the header's own height.
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-gold/25 bg-ivory/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:h-[4.5rem]">
+          <Link href="/" className="text-[1.7rem] md:text-[1.9rem]" onClick={() => setOpen(false)}>
+            <Logo />
+          </Link>
+
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-7 text-[0.92rem] font-medium text-ink-soft">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="relative py-2 transition-colors hover:text-berry">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={site.phoneHref}
+              className="hidden items-center gap-2 px-3 text-sm font-semibold text-ink md:inline-flex hover:text-berry"
+            >
+              <PhoneIcon className="h-4 w-4" />
+              {site.phone}
+            </a>
+            <Link href={bookHref} className="btn btn-primary hidden !min-h-11 sm:inline-flex">
+              Book now
+            </Link>
+            <button
+              type="button"
+              className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-blush-soft lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className="sr-only">Open menu</span>
+              <MenuIcon />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {open ? (
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-[45] overflow-y-auto bg-ivory px-6 pb-28 lg:hidden"
+        >
+          <div className="-mx-1 flex h-16 items-center justify-between md:h-[4.5rem]">
+            <Link href="/" className="text-[1.7rem]" onClick={() => setOpen(false)}>
+              <Logo />
+            </Link>
+            <button
+              type="button"
+              className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-blush-soft"
+              onClick={() => setOpen(false)}
+            >
+              <span className="sr-only">Close menu</span>
+              <CloseIcon />
+            </button>
+          </div>
+          <nav aria-label="Mobile" className="mt-2">
+            <ul className="divide-y divide-gold/25">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="display flex items-center justify-between py-4 text-3xl text-ink"
+                  >
+                    {item.label}
+                    <span className="text-lg text-gold">&rarr;</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-8 rounded-3xl bg-blush-soft p-5 text-sm text-ink-soft">
+            <p className="font-semibold text-ink">Opening hours</p>
+            <dl className="mt-2 space-y-1">
+              {site.hours.map((h) => (
+                <div key={h.days} className="flex justify-between gap-4">
+                  <dt>{h.days}</dt>
+                  <dd className="text-right">{h.time}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

@@ -1,0 +1,170 @@
+{
+  "artist-blush": {
+    "src": "/photos/artist-blush.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JQAAJUXFouk+cH4PW+8AA/oZbBPQBSmYIPEMHRF6CTFF2CmCvOAQ21z0o8qLyXFcAKUzW7Dr/TrbqCW89oQdfT2uTR0X9zeDlcYimYJ7qfOZ9Nbjw189s0dTKAAAA",
+    "source": "https://unsplash.com/photos/a-makeup-artist-applies-blush-to-a-womans-face-tKUG1Ckuryw"
+  },
+  "artist-brush-close": {
+    "src": "/photos/artist-brush-close.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JYgAAHoRM6hWBgAD+TsIrdqryHU6jpqUBcV0Gkt30oYwr2kEm42goiPfjE+lsSps79rAC6w4JxXuqsZskbUFovoPjK7+rSbSpPGyY41qY6RVJdhPjI5+Rg5GumbAA",
+    "source": "https://unsplash.com/photos/a-woman-getting-her-make-up-done-with-a-brush-I3y-aJ4DWng"
+  },
+  "artist-sponge": {
+    "src": "/photos/artist-sponge.webp",
+    "width": 1600,
+    "height": 1066,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAABQAgCdASoMAAgAA4BaJYwCdAYs30zOu9tfiAAA/u6tx2T64/gzUJyDP017ISVNzkDFVkn/AiEkMa6kXar/X8mH7G7Hje3AG3yp027bQAA=",
+    "source": "https://unsplash.com/photos/woman-with-pink-lipstick-holding-white-and-purple-toothbrush-4gK1Vy2sdJ0"
+  },
+  "bridal-chair": {
+    "src": "/photos/bridal-chair.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQBACdASoMABIAPu1iqU2ppaQiMAgBMB2JYwCdEf/gMlQyHQ0/o50B/3HgAP7YEf6M7jl1WzTS2ka6jgncdIIeqYzmZNzc1uN+DtEP2vtQseBep+Sqt+GbVZOFGSVuhCONQyDjg/5FuMdhuCVvph2m39rag6AA",
+    "source": "https://unsplash.com/photos/bride-getting-makeup-applied-before-wedding-ceremony-S08VfhoKhQI"
+  },
+  "bridal-hair-accessory": {
+    "src": "/photos/bridal-hair-accessory.webp",
+    "width": 1065,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOgBH6dHZMGsyED10EnQAD+mTfn40evtm5T231XHtWbfKnyHw/A64idiilP1Xj2a4RuQ9WlPtZFXtf5DkfRH+ggNDkEudiwoIAA",
+    "source": "https://unsplash.com/photos/woman-wearing-white-floral-hair-accessory-yq2zyWLzaR0"
+  },
+  "bridal-hair-flowers": {
+    "src": "/photos/bridal-hair-flowers.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOgA20V0e68fGNyynZGAAD+11oFiTlgIEqw9i9O4HspCqEGA1g0ivWlBbzETHm1Ou+6yzl95X8aX0ieu8eiuyzBViTMWcOkyuKX8sWYKAsWOkjr6Go+2drSAAAA",
+    "source": "https://unsplash.com/photos/woman-holding-her-hair-with-flower-sYIqGW3hufI"
+  },
+  "bridal-lashes-smile": {
+    "src": "/photos/bridal-lashes-smile.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JQBadBHltTGQL2RVwAAD+0PVFzUfeh27ZuE/0aI3Ux1At8x/81QtFLL+Gn03qcDhcXWiV/l5AvJHCW+xGMwKk1nLpxsdTnP+AAA==",
+    "source": "https://unsplash.com/photos/woman-smiling-while-applying-eyelashes-with-a-brush-24x4t3pFvUk"
+  },
+  "bride-lace-smile": {
+    "src": "/photos/bride-lace-smile.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JZwAAW9rGvTccNM6j9toAAP6Hm9R+rmes28HdywwmxrffpVqu/L1YVTt5v4SVTzRTOxXgbCPAQgS1pHG/SINHDGq40jD0vc/89ao0RTxZ2L4CyPDq2DJrwfo3TgKmRAgAAA==",
+    "source": "https://unsplash.com/photos/woman-in-white-lace-dress-smiling-FgN7IJCAYvc"
+  },
+  "bride-roses": {
+    "src": "/photos/bride-roses.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOmUEsA//4Cc72Q2p/cq+huNAAA+xC1rvgV/w0SIHfOr3KIhcZSvIRh6wnhSBtFvN0sC8nZhmwo3N0rPn50aAGPth7JZrgKepXwz56xpYWmxMM4DJQQuURSXYyO0FF7SoBzT3P92e5kGtOaAAAA",
+    "source": "https://unsplash.com/photos/woman-in-white-dress-holding-bouquet-of-red-roses-HYHbaoWhTXo"
+  },
+  "hair-updo": {
+    "src": "/photos/hair-updo.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOgAkTu7Mx7EaERAAD2gTVyhClW3imVHHLRsnznSwwFypM13laq77F8iIpMz00cUuhQHkQkuOgI11oLBSkM2TvS++TZrEnUJjW1KZuyuxhp4AA=",
+    "source": "https://unsplash.com/photos/hairstylist-creating-an-updo-for-a-seated-client-g0cSOCHaHiY"
+  },
+  "hero-artist-eyes": {
+    "src": "/photos/hero-artist-eyes.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABwBACdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOmUI7LOhQiA77dlK8n1xtpoAD+qoYMiWly6k6oAe5eVLMWZ1mwVLsJt2KdF3eY0xLtQxlzbh79ywwq8+9uD2yqNaCP1Jvpz9yeOJngvVLR9NMa1k8F3aqy0M4vMo7H28A7K8zG3KIgpCx0QnQAAAA=",
+    "source": "https://unsplash.com/photos/a-woman-is-putting-makeup-on-her-face-Bv8pYo9RJno"
+  },
+  "look-bold-berry": {
+    "src": "/photos/look-bold-berry.webp",
+    "width": 1280,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoMAA8AA4BaJbACdADDwdVUlaAA/vSkA08lTh3Vdhze3N42vN+laf76+M/MxuQFQ/SFdsBm6vAkS5WsUieqiUfHeBTGC44/v4Nkk8dLbpZoo/+5RGNkAAAA",
+    "source": "https://unsplash.com/photos/beautiful-woman-with-bold-makeup-and-dark-lipstick-W0OI8qWFPqQ"
+  },
+  "look-editorial-blue": {
+    "src": "/photos/look-editorial-blue.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBACdASoMABIAPu1iqU2ppaOiMAgBMB2JZACdMoMjbE5d2goKoU/+IIIAzBM5CfXkssU3PxwlLgpZb1VtuJH3teJCGukt6NVzi4ybqRXhjOf9G/n0nfupKF5Kx+IJSR5urR/Szs+3IflHqw3TOy2FqriAAA==",
+    "source": "https://unsplash.com/photos/woman-with-blue-eyeshadow-and-starfish-earring-rWTWPZU_XIk"
+  },
+  "look-gold-hoops": {
+    "src": "/photos/look-gold-hoops.webp",
+    "width": 1280,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoMAA8AA4BaJagCdACpW7wQqUQAAPKXQnpmT1LNDe2irbK3/pJrzwGPx5Iapun/zsUVYCtaBoosm5DRgxofDrvnCxSpIwG/xhKeDulg7+QQAAAA",
+    "source": "https://unsplash.com/photos/woman-with-red-lipstick-and-gold-hoop-earrings-_hAaFD1ucfk"
+  },
+  "look-natural-glow": {
+    "src": "/photos/look-natural-glow.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoMABIAPu1iqU2ppaQiMAgBMB2JQBajUABoZTHEs/MiVeI4AP7uklw4GMmVnDT3Qq7NqbDK1VUjiPKxPJB/v42+ECKYW0HnwC5VqjevODsAkz2RboXwAA==",
+    "source": "https://unsplash.com/photos/woman-in-white-shirt-taking-selfie-uvnApE6gmnM"
+  },
+  "look-pink-soft": {
+    "src": "/photos/look-pink-soft.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBACdASoMABIAPu1iqU2ppaOiMAgBMB2JbACdMoR3JoADZc+uXnBqMRCi7MAAAPz9IfUipDYBv6GEeFIUCf5Z9saq3KYDg3gHhVdl0HYpAfSCbUTJZ2jFh48mV4Svzagxze02ooOX1HQNmQ4c6FJ9/i0zBSDWPp0QABYRf6jM8o+M0QAAAA==",
+    "source": "https://unsplash.com/photos/woman-with-pink-lipstick-and-white-shirt-ajDUxve6clA"
+  },
+  "look-red-classic": {
+    "src": "/photos/look-red-classic.webp",
+    "width": 1281,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoMAA8AA4BaJQBOgCL4Y5n58rMAAP7zQE/Z0KshzL9dXQBYiNJIpiFsX4aW/SO75oBNruaRz0f02jFtiIIXi4SiGtq4Zee7ldoNkhEfiy+E1dFHTXoOQQuOGUAAAA==",
+    "source": "https://unsplash.com/photos/woman-with-red-lipstick-and-black-mascara-vsWy6nchcOs"
+  },
+  "look-red-evening": {
+    "src": "/photos/look-red-evening.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JZACdMoADQm1NvWEwPyFeVgD+wczTcb0fSifTXr16rViiXJNMAt1dwSwE9iDIP5+heWr8dM57KLTH+f0FZI3fyLwcwkUVznDXp9v1D70U+iKjyDnusE85lUQf02Kuh+5gAAAA",
+    "source": "https://unsplash.com/photos/a-woman-with-red-lipstick-and-a-necklace-YspV19A7pAc"
+  },
+  "look-sparkle": {
+    "src": "/photos/look-sparkle.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JQBOgA+tPfwX8qoleb2QAAP7PgnAMjzFXfAIPH1UeEALBjz3TjfPYsgLfr/mSpjiwN9j3dfbLVQVltIEbvMtqQizltlEb1V42mSBjj9gA97hLOLkeKD0ocPnLd5adTlMa8AAA",
+    "source": "https://unsplash.com/photos/woman-in-silver-and-diamond-studded-earring-mYgdvfL9uDo"
+  },
+  "product-coral-powder": {
+    "src": "/photos/product-coral-powder.webp",
+    "width": 986,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoMABQAPu1iqU2ppaOiMAgBMB2JbACdMoR3ACnADmajTXHQ2AD+7T6H8w1kKMt62YXfwu0eRGZKghW4G9eexb+oEbf0uHs0XjnZ0tITNVe7q7EcyMvEWDQdnWqze54fbwAAAA==",
+    "source": "https://unsplash.com/photos/a-makeup-brush-with-scattered-coral-powder-BuPHrr4rbR0"
+  },
+  "product-pink-brushes": {
+    "src": "/photos/product-pink-brushes.webp",
+    "width": 1600,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoMAAwAA4BaJZACdAECpjDM5zgA/u/Lj4smhITSau//+uojwg1oavWzZGxPB9fMqB4705pEBEIbGIPhaXHBjYYTBOpV60TlAAA=",
+    "source": "https://unsplash.com/photos/pink-and-brown-makeup-brush-set-xwM61TPMlYk"
+  },
+  "product-tools-pink": {
+    "src": "/photos/product-tools-pink.webp",
+    "width": 1600,
+    "height": 1066,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoMAAgAA4BaJagCdADdsUbqtKAA/mj1sHtgDnoFPe2PUzgCrRgvo8h44iey8vC5GBUBHqaKBgeTe5apMn5fK7XUjgAAAA==",
+    "source": "https://unsplash.com/photos/a-group-of-tools-tlOxSSBgwq8"
+  },
+  "studio-chair": {
+    "src": "/photos/studio-chair.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JYwC7AYu436r+aOL6FTuq8FaAAP7rlew6XYa/1idsWXDHEaX2PyVMidIn/C/KgVHtI5mMyJubpNp5ICJhNKvn0C18Tw6kGmvzZdOQgUrMa36uuKxNuklYDkmwAA==",
+    "source": "https://unsplash.com/photos/a-woman-sitting-in-a-chair-xxovvLF30PA"
+  },
+  "studio-vanity": {
+    "src": "/photos/studio-vanity.webp",
+    "width": 1067,
+    "height": 1600,
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JagCdACFnjOE5+bJZJgAA/uPp5hvwrpDHYFJ3S8c0a+3MYs/P0sHWNeHOayZhYpg3gZhdvZbN4vK/4mFUOE+WDdqTRwHZp8uBkNyHX/+LSUfv2XDpdpUPj7HediAAAAA=",
+    "source": "https://unsplash.com/photos/turn-on-light-white-wooden-vanity-mirror-ShAHFTy-HKQ"
+  }
+}
