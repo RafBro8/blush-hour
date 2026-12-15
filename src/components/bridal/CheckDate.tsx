@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { clearError, FormField } from "@/components/FormField";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
+import { contactErrors, focusFirstError, type ContactErrors } from "@/lib/contact";
 import { money } from "@/data/prices";
 import { plPlural, type Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
@@ -13,7 +15,9 @@ type Props = { plan: Plan; input: PlanInput; locale: Locale; onClose: () => void
 
 const words = {
   en: {
-    dateAndName: "Please add your wedding date and your name.",
+    date: "Wedding date",
+    noDate: "Please add your wedding date.",
+    noName: "Please add your name.",
     contact: "Please add a phone number or an email address, so we can reply.",
     sent: "Plan sent",
     thanks: (name: string) => `Thank you, ${name}!`,
@@ -26,7 +30,6 @@ const words = {
     done: "Done",
     title: "Check my date",
     lead: "Your whole plan goes with this message, so there is nothing to explain twice.",
-    date: "Wedding date",
     name: "Your name",
     either: "Phone or email, whichever suits you.",
     phone: "Phone",
@@ -37,7 +40,9 @@ const words = {
     notNow: "Not now",
   },
   pl: {
-    dateAndName: "Podaj datę ślubu i swoje imię.",
+    date: "Data ślubu",
+    noDate: "Podaj datę ślubu.",
+    noName: "Podaj swoje imię.",
     contact: "Podaj numer telefonu albo adres e-mail, żebyśmy mogli odpowiedzieć.",
     sent: "Plan wysłany",
     // No name: a Polish greeting needs it in the vocative (Anno, not Anna), which code cannot do reliably.
@@ -51,7 +56,6 @@ const words = {
     done: "Gotowe",
     title: "Sprawdź termin",
     lead: "Cały plan pójdzie razem z tą wiadomością, więc nie trzeba niczego tłumaczyć dwa razy.",
-    date: "Data ślubu",
     name: "Imię",
     either: "Telefon albo e-mail, jak Ci wygodniej.",
     phone: "Telefon",
@@ -70,7 +74,7 @@ const words = {
 export function CheckDate({ plan, input, locale, onClose }: Props) {
   const t = words[locale];
   const [sent, setSent] = useState<{ date: string; name: string } | null>(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<ContactErrors>({});
   const today = new Date().toISOString().slice(0, 10);
   const box = useRef<HTMLElement>(null);
   const board = useLookBoard();
@@ -89,9 +93,13 @@ export function CheckDate({ plan, input, locale, onClose }: Props) {
     const name = String(f.get("name") ?? "").trim();
     const phone = String(f.get("phone") ?? "").trim();
     const email = String(f.get("email") ?? "").trim();
-    if (!date || !name) return setError(t.dateAndName);
-    if (!phone && !email) return setError(t.contact);
-    setError("");
+    const found: ContactErrors = {
+      ...(date ? {} : { date: t.noDate }),
+      ...(name ? {} : { name: t.noName }),
+      ...contactErrors(phone, email, t.contact, locale),
+    };
+    setErrors(found);
+    if (Object.keys(found).length) return focusFirstError(e.currentTarget, found);
     setSent({ date, name: name.split(" ")[0] });
   };
 
@@ -126,12 +134,41 @@ export function CheckDate({ plan, input, locale, onClose }: Props) {
     <section ref={box} id="check-date" className="rounded-[2rem] bg-white p-6 ring-2 ring-berry/40 md:p-8 print:hidden">
       <h3 className="display text-2xl text-ink">{t.title}</h3>
       <p className="mt-1 text-sm text-ink-soft">{t.lead}</p>
-      <form onSubmit={submit} noValidate className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label={t.date} name="date" type="date" min={today} required autoComplete="off" />
-        <Field label={t.name} name="name" required autoComplete="name" />
-        <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">{t.either}</p>
-        <Field label={t.phone} name="phone" type="tel" autoComplete="tel" inputMode="tel" />
-        <Field label={t.email} name="email" type="email" autoComplete="email" />
+      <form
+        onSubmit={submit}
+        onInput={(e) => setErrors((prev) => clearError(prev, (e.target as HTMLInputElement).name))}
+        noValidate
+        className="mt-5 grid gap-4 sm:grid-cols-2"
+      >
+        <FormField tone="ivory" label={t.date} name="date" type="date" min={today} required autoComplete="off" error={errors.date} />
+        <FormField tone="ivory" label={t.name} name="name" required autoComplete="name" error={errors.name} />
+        <p
+          id="check-either"
+          className={`-mb-2 text-xs sm:col-span-2 ${errors.either ? "text-sm font-medium text-berry" : "text-ink-soft"}`}
+        >
+          {errors.either ?? t.either}
+        </p>
+        <FormField
+          tone="ivory"
+          label={t.phone}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          error={errors.phone}
+          describedBy={errors.either ? "check-either" : undefined}
+          aria-invalid={errors.phone || errors.either ? true : undefined}
+        />
+        <FormField
+          tone="ivory"
+          label={t.email}
+          name="email"
+          type="email"
+          autoComplete="email"
+          error={errors.email}
+          describedBy={errors.either ? "check-either" : undefined}
+          aria-invalid={errors.email || errors.either ? true : undefined}
+        />
         <label className="sm:col-span-2">
           <span className="text-sm font-semibold text-ink">{t.notes}</span>
           <textarea
@@ -144,9 +181,6 @@ export function CheckDate({ plan, input, locale, onClose }: Props) {
         <div className="sm:col-span-2">
           <SavedLooks locale={locale} />
         </div>
-        <p aria-live="polite" className="text-sm font-medium text-berry sm:col-span-2">
-          {error}
-        </p>
         <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row">
           <button type="submit" className="btn btn-primary">
             {t.send}
@@ -157,17 +191,5 @@ export function CheckDate({ plan, input, locale, onClose }: Props) {
         </div>
       </form>
     </section>
-  );
-}
-
-function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label>
-      <span className="text-sm font-semibold text-ink">{label}</span>
-      <input
-        {...props}
-        className="mt-2 block min-h-12 w-full rounded-2xl border-0 bg-ivory px-4 text-ink ring-1 ring-gold/40 focus:ring-2 focus:ring-berry"
-      />
-    </label>
   );
 }

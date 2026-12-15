@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { clearError, FormField } from "@/components/FormField";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
 import type { Locale } from "@/lib/i18n";
 import { useLookBoard } from "@/lib/lookboard";
 import { describeLook, useTryOnLook } from "@/lib/tryonLook";
 import { bookable, dayKey, isSaturday, nextDays, slots, type Day } from "@/lib/booking";
+import { contactErrors, focusFirstError, type ContactErrors } from "@/lib/contact";
 import { clock } from "@/lib/planner";
 import { site } from "@/lib/site";
 
@@ -105,7 +107,7 @@ export function StudioBooking({ locale }: { locale: Locale }) {
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const [time, setTime] = useState<number | null>(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [done, setDone] = useState<{ name: string } | null>(null);
   const service = bookable.find((b) => b.id === serviceId) ?? null;
   const times = day && service ? slots(day, service.minutes) : [];
@@ -128,15 +130,45 @@ export function StudioBooking({ locale }: { locale: Locale }) {
     if (done) top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [done]);
 
+  // The choices live in the address (?service=&day=&time=), so they survive the
+  // EN | PL switch and a reload, and a link can be sent with them made. Only the
+  // choices: a name, phone or email never goes into an address.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!today || restored.current) return;
+    restored.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const s = bookable.find((b) => b.id === q.get("service"));
+    const d = nextDays(today).find((x) => x.key === q.get("day") && x.open && !x.full);
+    const start = Number(q.get("time"));
+    const fits = s && d && slots(d, s.minutes).some((x) => x.start === start && x.free);
+    /* eslint-disable react-hooks/set-state-in-effect -- reading the address once, after today is known */
+    if (s) setServiceId(s.id);
+    if (d) setDay(d);
+    if (fits) setTime(start);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [today]);
+
+  useEffect(() => {
+    if (!restored.current) return;
+    const q = new URLSearchParams();
+    if (serviceId) q.set("service", serviceId);
+    if (day) q.set("day", day.key);
+    if (time !== null) q.set("time", String(time));
+    const search = q.size ? `?${q}` : "";
+    if (window.location.search !== search)
+      window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
+  }, [serviceId, day, time]);
+
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") ?? "").trim();
     const phone = String(f.get("phone") ?? "").trim();
     const email = String(f.get("email") ?? "").trim();
-    if (!name) return setError(t.name);
-    if (!phone && !email) return setError(t.contact);
-    setError("");
+    const found: ContactErrors = { ...(name ? {} : { name: t.name }), ...contactErrors(phone, email, t.contact, locale) };
+    setErrors(found);
+    if (Object.keys(found).length) return focusFirstError(e.currentTarget, found);
     setDone({ name: name.split(" ")[0] });
   };
 
@@ -321,7 +353,7 @@ export function StudioBooking({ locale }: { locale: Locale }) {
       </fieldset>
 
       <div ref={step4} className={`scroll-mt-28 transition-opacity ${time !== null ? "" : "pointer-events-none opacity-45"}`}>
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} onInput={(e) => setErrors((prev) => clearError(prev, (e.target as HTMLInputElement).name))} noValidate>
           <fieldset disabled={time === null}>
             {stepTitle(4, t.step4, time !== null)}
             {service && day && time !== null ? (
@@ -331,10 +363,32 @@ export function StudioBooking({ locale }: { locale: Locale }) {
               </p>
             ) : null}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label={t.yourName} name="name" autoComplete="name" className="sm:col-span-2" />
-              <p className="-mb-2 text-xs text-ink-soft sm:col-span-2">{t.either}</p>
-              <Field label={t.phone} name="phone" type="tel" inputMode="tel" autoComplete="tel" />
-              <Field label={t.email} name="email" type="email" autoComplete="email" />
+              <FormField label={t.yourName} name="name" autoComplete="name" className="sm:col-span-2" error={errors.name} />
+              <p
+                id="booking-either"
+                className={`-mb-2 text-xs sm:col-span-2 ${errors.either ? "text-sm font-medium text-berry" : "text-ink-soft"}`}
+              >
+                {errors.either ?? t.either}
+              </p>
+              <FormField
+                label={t.phone}
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                error={errors.phone}
+                describedBy={errors.either ? "booking-either" : undefined}
+                aria-invalid={errors.phone || errors.either ? true : undefined}
+              />
+              <FormField
+                label={t.email}
+                name="email"
+                type="email"
+                autoComplete="email"
+                error={errors.email}
+                describedBy={errors.either ? "booking-either" : undefined}
+                aria-invalid={errors.email || errors.either ? true : undefined}
+              />
               <label className="sm:col-span-2">
                 <span className="text-sm font-semibold text-ink">{t.notes}</span>
                 <textarea
@@ -347,9 +401,6 @@ export function StudioBooking({ locale }: { locale: Locale }) {
               <div className="sm:col-span-2">
                 <SavedLooks locale={locale} />
               </div>
-              <p aria-live="polite" className="text-sm font-medium text-berry sm:col-span-2">
-                {error}
-              </p>
               <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
                 <button type="submit" className="btn btn-primary">
                   {t.confirm}
@@ -363,17 +414,5 @@ export function StudioBooking({ locale }: { locale: Locale }) {
         </form>
       </div>
     </div>
-  );
-}
-
-function Field({ label, className = "", ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label className={className}>
-      <span className="text-sm font-semibold text-ink">{label}</span>
-      <input
-        {...props}
-        className="mt-2 block min-h-12 w-full rounded-2xl border-0 bg-white px-4 text-ink ring-1 ring-gold/40 focus:ring-2 focus:ring-berry"
-      />
-    </label>
   );
 }

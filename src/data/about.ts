@@ -107,7 +107,7 @@ export const facts: { value: L; label: L }[] = [
   },
   {
     value: { en: String(site.rating.score), pl: decimal(site.rating.score, "pl") },
-    label: { en: `average from ${site.rating.count} reviews`, pl: `średnia ocen z ${site.rating.count} opinii` },
+    label: { en: `average from ${site.rating.count} sample reviews`, pl: `średnia z ${site.rating.count} przykładowych opinii` },
   },
   { value: { en: "2", pl: "2" }, label: { en: "languages in the chair: English and Polish", pl: "języki na fotelu: angielski i polski" } },
 ];

@@ -139,6 +139,15 @@ export function Planner({ locale }: { locale: Locale }) {
     }
   }, [hair]);
 
+  // Keep the address in step with the plan (the same ?r=... a shared link uses),
+  // so the EN | PL switch and a reload keep it. The untouched plan has no query.
+  useEffect(() => {
+    const query = encodePlan(input);
+    const search = query === encodePlan(defaultInput(hair)) ? "" : `?${query}`;
+    if (window.location.search !== search)
+      window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
+  }, [input, hair]);
+
   const plan = useMemo(() => buildPlan(input, hair, locale), [input, hair, locale]);
   const set = (patch: Partial<PlanInput>) => setInput((p) => ({ ...p, ...patch }));
   // A long morning folds its middle away, keeping the first chairs and the bride's turn in view.

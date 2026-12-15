@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowIcon, SparkIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
 import { GiftCards } from "@/components/services/GiftCards";
+import { DemoNumber } from "@/components/DemoNumber";
 import { ServiceMenu } from "@/components/services/ServiceMenu";
 import { cleanKit, onLocation } from "@/data/services";
 import { localize, type Locale } from "@/lib/i18n";
@@ -135,6 +136,7 @@ export function ServicesView({ locale }: { locale: Locale }) {
               {site.phone}
             </a>
           </div>
+          <DemoNumber locale={locale} className="mt-3" />
         </div>
       </section>
     </main>

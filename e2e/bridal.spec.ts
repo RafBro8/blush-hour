@@ -65,11 +65,20 @@ test("Check my date sends the whole plan, with checks", async ({ page }) => {
 
   const send = box.getByRole("button", { name: "Send my plan" });
   await send.click();
-  await expect(box).toContainText("Please add your wedding date and your name.");
+  await expect(box.getByText("Please add your wedding date.")).toBeVisible();
+  await expect(box.getByText("Please add your name.")).toBeVisible();
+  await expect(box.getByLabel("Wedding date")).toBeFocused();
+  await expect(box.getByLabel("Wedding date")).toHaveAttribute("aria-invalid", "true");
   await box.getByLabel("Wedding date").fill("2027-06-12");
   await box.getByLabel("Your name").fill("Anna Nowak");
   await send.click();
   await expect(box).toContainText("Please add a phone number or an email address, so we can reply.");
+  // Something typed that no one could reply to is not a contact.
+  await box.getByLabel("Email").fill("not-an-email");
+  await send.click();
+  await expect(box.getByLabel("Email")).toHaveAccessibleDescription("Please check the email address, for example name@example.com.");
+  await expect(box.getByLabel("Email")).toBeFocused();
+  await box.getByLabel("Email").fill("");
   await box.getByLabel("Phone").fill("(708) 555-0100");
   await send.click();
 
@@ -98,4 +107,28 @@ test("the Polish planner speaks Polish, with a 24-hour clock", async ({ page }) 
   await expect(box.getByRole("heading", { name: "Dziękujemy!" })).toBeVisible();
   await expect(box).toContainText("Twój poranek na 12 czerwca 2027 (sobota) jest już u nas: wszystko gotowe na 14:00");
   await expect(box).toContainText("Dołączyliśmy też 2 zapisane makijaże.");
+});
+
+test("a plan in progress carries across to the other language", async ({ page }) => {
+  await page.goto("/bridal#planner");
+  await planner(page).getByRole("button", { name: "15 minutes later" }).click();
+  await planner(page).getByRole("button", { name: "One fewer: bridesmaids" }).click();
+  await page.getByRole("link", { name: "Polski" }).click();
+  await expect(page).toHaveURL(/\/pl\/sluby\?r=855&.*#planner$/);
+  await expect(
+    planner(page).getByRole("region", { name: "Twój poranek" }).getByRole("heading", { name: "Wszystko gotowe na 14:15" }),
+  ).toBeVisible();
+  await expect(planner(page).getByRole("status", { name: "Druhny: 3" })).toBeVisible();
+});
+
+test("the Polish wedding enquiry checks the phone number in Polish", async ({ page }) => {
+  await page.goto("/pl/sluby#planner");
+  await planner(page).getByRole("button", { name: "Sprawdź termin" }).click();
+  const box = page.locator("#check-date");
+  await box.getByLabel("Data ślubu").fill("2027-06-12");
+  await box.getByLabel("Imię").fill("Anna");
+  await box.getByLabel("Telefon").fill("555-01");
+  await box.getByRole("button", { name: "Wyślij plan" }).click();
+  await expect(box.getByLabel("Telefon")).toHaveAccessibleDescription("Sprawdź numer telefonu: 10 cyfr, na przykład (708) 555-0100.");
+  await expect(box.getByRole("heading", { name: "Dziękujemy!" })).toHaveCount(0);
 });

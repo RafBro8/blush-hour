@@ -69,6 +69,10 @@ test("the Polish booking: 24-hour times, Polish dates and no name in the greetin
   await confirm.click();
   await expect(page.getByText("Podaj swoje imię.")).toBeVisible();
   await page.getByLabel("Imię").fill("Anna");
+  await page.getByLabel("E-mail").fill("not-an-email");
+  await confirm.click();
+  await expect(page.getByLabel("E-mail")).toHaveAccessibleDescription("Sprawdź adres e-mail, na przykład imie@example.com.");
+  await expect(page.getByText("Do zobaczenia!")).toHaveCount(0);
   await page.getByLabel("E-mail").fill("anna@example.com");
   await confirm.click();
 
@@ -84,4 +88,28 @@ test("closed days on a phone show a cross, still announced as closed", async ({ 
   const sunday = day(page, "2027-03-07");
   await expect(sunday.locator("[aria-hidden=true]")).toHaveText("×");
   await expect(sunday.getByText("Nieczynne")).toHaveClass(/sr-only/);
+});
+
+test("choices made in English are still there in Polish", async ({ page }) => {
+  await page.goto("/book");
+  await service(page, "Express glow").click();
+  await day(page, "2027-03-02").click();
+  await firstFreeTime(page).click();
+  const time = await page.locator("input[name=time]:checked").getAttribute("value");
+  await expect(page).toHaveURL(`/book?service=studio-express-glow&day=2027-03-02&time=${time}`);
+
+  await page.getByRole("link", { name: "Polski" }).click();
+  await expect(page).toHaveURL(`/pl/rezerwacja?service=studio-express-glow&day=2027-03-02&time=${time}`);
+  await expect(page.locator('input[name=service][value="studio-express-glow"]')).toBeChecked();
+  await expect(page.locator('input[name=day][value="2027-03-02"]')).toBeChecked();
+  await expect(page.locator(`input[name=time][value="${time}"]`)).toBeChecked();
+  await expect(page.getByRole("button", { name: "Potwierdź rezerwację" })).toBeEnabled();
+});
+
+test("a booking link that no longer fits opens on a clean form", async ({ page }) => {
+  // 7 March is a Sunday: closed, so the day and time are ignored and the service kept.
+  await page.goto("/book?service=studio-express-glow&day=2027-03-07&time=720");
+  await expect(page.locator('input[name=service][value="studio-express-glow"]')).toBeChecked();
+  await expect(page.locator("input[name=day]:checked")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirm my booking" })).toBeDisabled();
 });

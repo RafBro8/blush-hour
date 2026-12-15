@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DemoNumber } from "@/components/DemoNumber";
 import { ChatIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
 import { localize, type Locale } from "@/lib/i18n";
@@ -62,6 +63,7 @@ export function Visit({ locale }: { locale: Locale }) {
               {t.text}
             </a>
           </div>
+          <DemoNumber locale={locale} className="mt-3" />
         </div>
       </div>
     </section>

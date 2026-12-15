@@ -69,13 +69,24 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="mx-auto mt-12 max-w-6xl px-5">
+        <p className="mb-6 text-sm text-ivory">
+          {pl ? "Chcesz taką stronę dla swojej firmy?" : "Want a site like this for your business?"}{" "}
+          <a
+            href={pl ? "https://goodlookingdigital.com/pl/kontakt" : "https://goodlookingdigital.com/contact"}
+            className="font-semibold text-blush underline decoration-blush/50 underline-offset-4 hover:text-white"
+          >
+            {pl ? "Porozmawiaj z Good Looking Digital" : "Talk to Good Looking Digital"}
+          </a>
+        </p>
         <div className="gold-rule opacity-40" />
         <div className="mt-6 flex flex-col gap-3 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="mr-2 rounded-full border border-blush/50 px-2 py-0.5 font-semibold uppercase tracking-wider text-blush">
               {pl ? "Strona demo" : "Demo site"}
             </span>
-            {pl ? `${site.name} to fikcyjna firma. Zdjęcia z Unsplash.` : `${site.name} is a fictional business. Photos from Unsplash.`}
+            {pl ? `${site.name} to fikcyjna firma, a ` : `${site.name} is a fictional business, and `}
+            <span className="whitespace-nowrap">{site.phone}</span>
+            {pl ? " to numer demo. Zdjęcia z Unsplash." : " is a demo number. Photos from Unsplash."}
           </p>
           <a href={site.credit.href} className="font-semibold text-ivory hover:text-blush">
             {pl ? site.pl.credit : site.credit.label}

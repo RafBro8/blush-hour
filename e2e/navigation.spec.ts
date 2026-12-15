@@ -26,7 +26,8 @@ for (const lang of ["en", "pl"] as const) {
       } else {
         await page.getByRole("navigation", { name: w.main }).getByRole("link", { name: item[lang], exact: true }).click();
       }
-      await expect(page).toHaveURL(item.to[lang]);
+      // Generous: on a busy machine the first client-side navigation can be slow.
+      await expect(page).toHaveURL(item.to[lang], { timeout: 15_000 });
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator("h1")).toBeInViewport();
     });

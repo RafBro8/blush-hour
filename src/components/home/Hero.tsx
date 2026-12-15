@@ -2,9 +2,12 @@ import Link from "next/link";
 import { ClockFace } from "@/components/ClockFace";
 import { ArrowIcon, StarIcon } from "@/components/Icons";
 import { Photo } from "@/components/Photo";
-import { decimal, localize, type Locale } from "@/lib/i18n";
-import { clock } from "@/lib/planner";
+import { decimal, localize, plPlural, type Locale } from "@/lib/i18n";
+import { clock, defaultInput } from "@/lib/planner";
 import { bookHref, plannerHref, site } from "@/lib/site";
+
+const sample = defaultInput(site.offersHair);
+const headcount = 1 + sample.bridesmaids.count + sample.family.count + sample.flowerGirls.count;
 
 const words = {
   en: {
@@ -14,10 +17,11 @@ const words = {
     hair: " Hair too, so the whole look comes from one chair.",
     book: "Book a studio visit",
     plan: "Plan your wedding morning",
-    reviews: (n: number) => `from ${n} reviews`,
+    reviews: (n: number) => `from ${n} sample reviews`,
     where: "Studio and on location",
     alt: "A makeup artist sweeping warm eyeshadow onto a client's eyelid",
-    card: ["Wedding morning", "Ready by", "6 people · planned to the minute"],
+    card: ["Wedding morning", "Ready by"],
+    people: (n: number) => `${n} people · planned to the minute`,
   },
   pl: {
     eyebrow: "Studio makijażu · Orland Park",
@@ -26,11 +30,12 @@ const words = {
     hair: " Do tego fryzury, więc całą stylizację zrobisz w jednym miejscu.",
     book: "Zarezerwuj wizytę",
     plan: "Zaplanuj poranek ślubu",
-    // After "z" the noun is always genitive: z 1 opinii, z 212 opinii.
-    reviews: (n: number) => `z ${n} opinii`,
+    // After "z" the noun is always genitive: z 1 przykładowej opinii, z 212 przykładowych opinii.
+    reviews: (n: number) => `z ${n} ${n === 1 ? "przykładowej opinii" : "przykładowych opinii"}`,
     where: "W studiu i z dojazdem",
     alt: "Wizażystka nakłada ciepły cień na powiekę klientki",
-    card: ["Poranek ślubu", "Wszystko gotowe na", "6 osób · zaplanowane co do minuty"],
+    card: ["Poranek ślubu", "Wszystko gotowe na"],
+    people: (n: number) => `${n} ${plPlural(n, "osoba", "osoby", "osób")} · zaplanowane co do minuty`,
   },
 };
 
@@ -101,9 +106,9 @@ export function Hero({ locale }: { locale: Locale }) {
             <div className="leading-tight">
               <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-berry">{t.card[0]}</p>
               <p className="display text-lg text-ink">
-                {t.card[1]} {clock(14 * 60, locale)}
+                {t.card[1]} {clock(sample.readyBy, locale)}
               </p>
-              <p className="text-xs text-ink-soft">{t.card[2]}</p>
+              <p className="text-xs text-ink-soft">{t.people(headcount)}</p>
             </div>
           </div>
         </div>

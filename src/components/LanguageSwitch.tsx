@@ -13,7 +13,10 @@ export function LanguageSwitch({ locale, className = "" }: { locale: Locale; cla
   const pathname = usePathname();
   const other: Locale = locale === "en" ? "pl" : "en";
   const href = otherLanguage(pathname, locale);
-  const remember = () => {
+  const remember = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Choices made on the page (a booking, a wedding-morning plan) live in the
+    // query and the anchor, and both mean the same in either language.
+    e.currentTarget.href = `${href}${window.location.search}${window.location.hash}`;
     try {
       sessionStorage.setItem(LANG_KEY, other);
     } catch {

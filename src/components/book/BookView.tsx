@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AreaMap } from "@/components/book/AreaMap";
 import { StudioBooking } from "@/components/book/StudioBooking";
+import { DemoNumber } from "@/components/DemoNumber";
 import { ArrowIcon, ChatIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { money, prices, townName, travel } from "@/data/prices";
 import { localize, type Locale } from "@/lib/i18n";
@@ -102,6 +103,7 @@ export function BookView({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="mt-3 text-xs text-ink-soft">{t.languages}</p>
+            <DemoNumber locale={locale} className="mt-1" />
           </div>
         </aside>
       </section>
