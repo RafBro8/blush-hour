@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
 import { useLookBoard } from "@/lib/lookboard";
+import { describeLook, useTryOnLook } from "@/lib/tryonLook";
 import { bookable, dayKey, isSaturday, nextDays, slots, type Day } from "@/lib/booking";
 import { clock } from "@/lib/planner";
 import { site } from "@/lib/site";
@@ -27,6 +28,7 @@ const longDate = (d: Date) => d.toLocaleDateString("en-US", { weekday: "long", m
 export function StudioBooking() {
   const today = useToday();
   const board = useLookBoard();
+  const tryOn = useTryOnLook();
   const days = today ? nextDays(today) : [];
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [day, setDay] = useState<Day | null>(null);
@@ -75,8 +77,8 @@ export function StudioBooking() {
           {service.name}, {longDate(day.date)} at {clock(time)}, from {money(service.price)}.
           {board.looks.length
             ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look goes" : "looks go"} to your artist.`
-            : ""}{" "}
-          We will send a reminder the day before.
+            : ""}
+          {tryOn.look ? ` Your try-on colours (${describeLook(tryOn.look)}) go too.` : ""} We will send a reminder the day before.
         </p>
         <p className="mt-5 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">Demo site: nothing was booked, sent or saved.</p>
         <button

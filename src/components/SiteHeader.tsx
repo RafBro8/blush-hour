@@ -29,10 +29,10 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-7 text-[0.92rem] font-medium text-ink-soft">
+            <ul className="flex items-center gap-6 text-[0.92rem] xl:gap-7 font-medium text-ink-soft">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="relative py-2 transition-colors hover:text-berry">
+                  <Link href={item.href} className="relative whitespace-nowrap py-2 transition-colors hover:text-berry">
                     {item.label}
                   </Link>
                 </li>
@@ -43,7 +43,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2">
             <a
               href={site.phoneHref}
-              className="hidden items-center gap-2 px-3 text-sm font-semibold text-ink md:inline-flex hover:text-berry"
+              className="hidden items-center gap-2 whitespace-nowrap px-3 text-sm font-semibold text-ink hover:text-berry md:inline-flex lg:hidden xl:inline-flex"
             >
               <PhoneIcon className="h-4 w-4" />
               {site.phone}

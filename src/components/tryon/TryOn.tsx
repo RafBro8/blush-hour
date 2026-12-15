@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 import photos from "@/data/photos.json";
 import { blushShades, lipShades, models } from "@/data/tryon";
 import { renderFrame, steady, type Landmarks, type Look } from "@/lib/tryon/render";
+import { bookHref, plannerHref } from "@/lib/site";
+import { useTryOnLook } from "@/lib/tryonLook";
 
 type Mode = "idle" | "loading" | "camera" | "photo" | "error";
 type Source = { kind: "camera" } | { kind: "model"; index: number } | { kind: "file" };
@@ -36,6 +39,13 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
   const [compare, setCompare] = useState(false);
   const [look, setLook] = useState<Look>({ lip: lipShades[4].hex, blush: blushShades[1].hex, strength: 0.75 });
   const [stats, setStats] = useState({ fps: 0, delegate: "", ms: 0 });
+  const saved = useTryOnLook();
+  const keep = () =>
+    saved.save({
+      lip: lipShades.find((s) => s.hex === look.lip)?.name ?? null,
+      blush: blushShades.find((s) => s.hex === look.blush)?.name ?? null,
+    });
+  const chosen = look.lip !== null || look.blush !== null;
 
   // The camera loop reads these without restarting.
   const lookRef = useRef(look);
@@ -414,9 +424,20 @@ export function TryOn({ debug = false }: { debug?: boolean }) {
           </div>
         </div>
 
+        {chosen ? (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href={bookHref} onClick={keep} className="btn btn-primary">
+              Book with this look
+            </Link>
+            <Link href={plannerHref} onClick={keep} className="text-sm font-semibold text-berry underline underline-offset-4">
+              Or plan a wedding morning with it
+            </Link>
+          </div>
+        ) : null}
+
         <p className="rounded-2xl bg-blush-soft px-4 py-3 text-sm text-ink-soft">
           <strong className="text-ink">Private by design.</strong> Your camera and photos stay on your phone. Nothing is recorded, uploaded
-          or saved, unless you tap Save photo.
+          or saved, unless you tap Save photo. Booking with a look only passes on the colour names.
         </p>
 
         {debug ? (

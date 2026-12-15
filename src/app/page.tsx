@@ -5,6 +5,7 @@ import { Reviews } from "@/components/home/Reviews";
 import { Ribbon } from "@/components/home/Ribbon";
 import { Services } from "@/components/home/Services";
 import { Steps } from "@/components/home/Steps";
+import { TryOnTeaser } from "@/components/home/TryOnTeaser";
 import { Visit } from "@/components/home/Visit";
 
 export default function Home() {
@@ -15,6 +16,7 @@ export default function Home() {
       <Services />
       <PlannerTeaser />
       <Looks />
+      <TryOnTeaser />
       <Steps />
       <Reviews />
       <Visit />

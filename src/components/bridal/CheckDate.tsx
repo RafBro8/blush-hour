@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SavedLooks } from "@/components/gallery/SavedLooks";
 import { money } from "@/data/prices";
 import { useLookBoard } from "@/lib/lookboard";
+import { describeLook, useTryOnLook } from "@/lib/tryonLook";
 import { clock, whoLine, type Plan, type PlanInput } from "@/lib/planner";
 import { site } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export function CheckDate({ plan, input, onClose }: Props) {
   const today = new Date().toISOString().slice(0, 10);
   const box = useRef<HTMLElement>(null);
   const board = useLookBoard();
+  const tryOn = useTryOnLook();
 
   // Bring the form (and later the thank-you) into view, and put the cursor in the first field.
   useEffect(() => {
@@ -50,8 +52,9 @@ export function CheckDate({ plan, input, onClose }: Props) {
         <p className="mt-3 text-ivory/85">
           Your morning for {nice(sent.date)} is with {site.name}: ready by {clock(plan.readyBy)}, {whoLine(input).toLowerCase()}, estimated
           from {money(plan.total)}.
-          {board.looks.length ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look is" : "looks are"} with it too.` : ""}{" "}
-          We reply within one working day, usually much sooner.
+          {board.looks.length ? ` Your ${board.looks.length} saved ${board.looks.length === 1 ? "look is" : "looks are"} with it too.` : ""}
+          {tryOn.look ? ` Your try-on colours (${describeLook(tryOn.look)}) too.` : ""} We reply within one working day, usually much
+          sooner.
         </p>
         <p className="mt-4 rounded-2xl bg-ivory/10 px-4 py-3 text-sm text-ivory/80">Demo site: nothing was sent and nothing was saved.</p>
         <button type="button" onClick={onClose} className="btn btn-light mt-5">

@@ -29,10 +29,19 @@ export default function GalleryPage() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-berry text-ivory">
               <HeartIcon filled className="h-5 w-5" />
             </span>
-            <p className="text-sm leading-relaxed text-ink-soft">
-              <strong className="text-ink">Tap the heart</strong> on the looks you love. They collect on your Look board and come with your
-              booking, so your artist sees them before you sit down.
-            </p>
+            <div>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                <strong className="text-ink">Tap the heart</strong> on the looks you love. They collect on your Look board and come with
+                your booking, so your artist sees them before you sit down.
+              </p>
+              <Link
+                href="/try-on"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-berry underline-offset-4 hover:underline"
+              >
+                Or try a colour on live
+                <ArrowIcon />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
