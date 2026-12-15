@@ -133,6 +133,12 @@ setting removes it if a buyer only does makeup.
 5. Polish version
 6. Phone testing, speed, automated tests, then deploy to `blush-hour.vercel.app`
 
+**Status: all six stages done, 15 December 2026.** Live at https://blush-hour.vercel.app in
+English and Polish (every page has a `/pl` twin). PageSpeed on a phone: 98 to 100 for speed,
+100 for accessibility and best practices. The Playwright suite in `e2e/` (every page in both
+languages, the planner, booking, Look board and try-on, plus an axe scan of every page) runs on
+every push in Chrome, Firefox, Safari (WebKit) and a phone, through `.github/workflows/ci.yml`.
+
 **Home page rule (learned on Born to Party):** the home page only carries what exists nowhere
 else, or a light pointer (a filmstrip, a card). No duplicated grids or full previews of other
 pages. The menu shows only pages that are built.
