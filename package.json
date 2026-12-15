@@ -10,6 +10,7 @@
     "start": "next start --port 3030",
     "lint": "eslint",
     "photos": "node scripts/build-photos.mjs",
+    "social": "node scripts/build-social.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
