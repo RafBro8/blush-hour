@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DM_Sans, Fraunces } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { DemoBanner } from "@/components/DemoBanner";
 import { MobileBar } from "@/components/MobileBar";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -50,6 +51,9 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         {children}
         <SiteFooter locale={locale} />
         <MobileBar locale={locale} />
+        {/* Anonymous visit counts (no cookies) to measure interest in the demo.
+            Only on Vercel: local runs and tests have no counting script. */}
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

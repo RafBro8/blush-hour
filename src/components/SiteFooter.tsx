@@ -86,7 +86,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </span>
             {pl ? `${site.name} to fikcyjna firma, a ` : `${site.name} is a fictional business, and `}
             <span className="whitespace-nowrap">{site.phone}</span>
-            {pl ? " to numer demo. Zdjęcia z Unsplash." : " is a demo number. Photos from Unsplash."}
+            {pl ? " to numer demo. Zdjęcia z Unsplash. Wizyty liczymy anonimowo, bez plików cookie." : " is a demo number. Photos from Unsplash. Visits are counted anonymously, with no cookies."}
           </p>
           <a href={site.credit.href} className="font-semibold text-ivory hover:text-blush">
             {pl ? site.pl.credit : site.credit.label}
